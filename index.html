@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trong Le — FX / VFX Artist | clanielfx</title>
+<meta name="description" content="Trong Le (clanielfx) — FX / VFX artist in Sydney. Houdini FLIP, Pyro, RBD and Vellum simulation, lighting and comp.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html">claniel<span>fx</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">/vfx</a>
+      <a href="videography.html">/videography</a>
+      <a href="photography.html">/photography</a>
+      <a href="about.html">/about</a>
+    </nav>
+  </div>
+</header>
+<main>
+
+  <section class="wrap hero">
+    <div class="node-head">
+      <div class="node-top">
+        <h1 class="node-path"><span class="sr-only">Trong Le, FX / VFX Artist, Sydney. </span><span aria-hidden="true">$HIP/<wbr><b>TRONG_LE</b>.hip</span></h1>
+      </div>
+      <dl class="node-parms">
+        <div><dt>role:</dt><dd>fx_vfx_artist</dd></div>
+        <div><dt>dept:</dt><dd>fx</dd></div>
+        <div><dt>loc:</dt><dd>sydney</dd></div>
+      </dl>
+    </div>
+    <div class="reel-frame">
+      <div class="reel-bar">
+        <h2 class="reel-label">/obj/FXdemoreel</h2>
+        <span>1920×1080 · 24 fps · [2026]</span>
+      </div>
+      <!-- DEMOREEL
+           data-drive   = Google Drive file ID of your full-quality reel (plays in the clanielfx player).
+                          Needs DRIVE_API_KEY at the top of script.js. See README.
+           data-quality = the label shown in the player, e.g. "4K · SOURCE"
+           data-youtube = backup: used while data-drive / the API key is empty, or if Drive fails to load.
+           The style line is the cover image shown before playing (YouTube thumbnail for now). -->
+      <div class="video" data-drive="11QBjo1X-DhJbmQxOGin4reRI9N-hBFYU" data-quality="4K · SOURCE" data-youtube="68tswKjKt4c" data-inline role="button" aria-label="Play FX demoreel"
+           style="background-image: url(https://i.ytimg.com/vi/68tswKjKt4c/maxresdefault.jpg)">
+        <span class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>PLAY REEL</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="breakdowns">
+    <h2 class="section-title">// BREAKDOWNS</h2>
+    <div class="breakdowns">
+      <!-- BREAKDOWN 010  (to add a new shot breakdown, copy this whole <article> block)
+           Each stage button = one step. Rename a step by editing the button text.
+           data-src   = a short loop in the repo, e.g. assets/breakdowns/010_01.mp4 (or .gif / .png / .jpg)
+           data-vimeo = OR a Vimeo ID for that step
+           data-note  = the text shown under the info table for that step
+           style="flex:N" = how wide the step is on the playbar. Add or delete buttons freely. -->
+      <article class="breakdown" data-breakdown>
+        <div class="bd-media">
+          <div class="viewer">
+            <span class="corner tl" data-stage-label>01 · SOURCE</span>
+            <span class="corner tr">SHOT_010</span>
+            <div class="viewer-body"><span class="mute">[viewport flipbook / screenshot]</span></div>
+          </div>
+          <div class="playbar" role="group" aria-label="Breakdown stages">
+            <button type="button" class="stage" style="flex:1" aria-pressed="true"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — source.]">01 SOURCE</button>
+            <button type="button" class="stage" style="flex:3" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — flip sim.]">02 FLIP SIM</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — whitewater.]">03 WHITEWATER</button>
+            <button type="button" class="stage" style="flex:1" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — mesh.]">04 MESH</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — render.]">05 RENDER</button>
+            <button type="button" class="stage" style="flex:1" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — comp.]">06 COMP</button>
+          </div>
+        </div>
+        <div class="info">
+          <span class="mono accent">SHOT_010</span>
+          <h3>[Shot name — e.g. FLIP ocean impact]</h3>
+          <p>[2–3 lines: the challenge in this shot and how you solved it.]</p>
+          <dl class="spec">
+            <dt>SOLVER</dt><dd>FLIP + Whitewater</dd>
+            <dt>TASKS</dt><dd>[e.g. FLIP sim, whitewater, meshing, Karma render]</dd>
+          </dl>
+          <div class="stage-note">
+            <span class="mono accent" data-stage-title>01 · SOURCE</span>
+            <p data-stage-note>[What happens in this stage — source.]</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- BREAKDOWN 020  (to add a new shot breakdown, copy this whole <article> block)
+           Each stage button = one step. Rename a step by editing the button text.
+           data-src   = a short loop in the repo, e.g. assets/breakdowns/020_01.mp4 (or .gif / .png / .jpg)
+           data-vimeo = OR a Vimeo ID for that step
+           data-note  = the text shown under the info table for that step
+           style="flex:N" = how wide the step is on the playbar. Add or delete buttons freely. -->
+      <article class="breakdown" data-breakdown>
+        <div class="bd-media">
+          <div class="viewer">
+            <span class="corner tl" data-stage-label>01 · FRACTURE</span>
+            <span class="corner tr">SHOT_020</span>
+            <div class="viewer-body"><span class="mute">[viewport flipbook / screenshot]</span></div>
+          </div>
+          <div class="playbar" role="group" aria-label="Breakdown stages">
+            <button type="button" class="stage" style="flex:2" aria-pressed="true"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — fracture.]">01 FRACTURE</button>
+            <button type="button" class="stage" style="flex:3" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — rbd sim.]">02 RBD SIM</button>
+            <button type="button" class="stage" style="flex:4" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — pyro.]">03 PYRO</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — render.]">04 RENDER</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — comp.]">05 COMP</button>
+          </div>
+        </div>
+        <div class="info">
+          <span class="mono accent">SHOT_020</span>
+          <h3>[Shot name — e.g. Pyro explosion]</h3>
+          <p>[2–3 lines: the challenge in this shot and how you solved it.]</p>
+          <dl class="spec">
+            <dt>SOLVER</dt><dd>Pyro + RBD</dd>
+            <dt>TASKS</dt><dd>[e.g. RBD fracture, pyro sim, lighting, render]</dd>
+          </dl>
+          <div class="stage-note">
+            <span class="mono accent" data-stage-title>01 · FRACTURE</span>
+            <p data-stage-note>[What happens in this stage — fracture.]</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- BREAKDOWN 030  (to add a new shot breakdown, copy this whole <article> block)
+           Each stage button = one step. Rename a step by editing the button text.
+           data-src   = a short loop in the repo, e.g. assets/breakdowns/030_01.mp4 (or .gif / .png / .jpg)
+           data-vimeo = OR a Vimeo ID for that step
+           data-note  = the text shown under the info table for that step
+           style="flex:N" = how wide the step is on the playbar. Add or delete buttons freely. -->
+      <article class="breakdown" data-breakdown>
+        <div class="bd-media">
+          <div class="viewer">
+            <span class="corner tl" data-stage-label>01 · SETUP</span>
+            <span class="corner tr">SHOT_030</span>
+            <div class="viewer-body"><span class="mute">[viewport flipbook / screenshot]</span></div>
+          </div>
+          <div class="playbar" role="group" aria-label="Breakdown stages">
+            <button type="button" class="stage" style="flex:2" aria-pressed="true"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — setup.]">01 SETUP</button>
+            <button type="button" class="stage" style="flex:3" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — vellum sim.]">02 VELLUM SIM</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — collisions.]">03 COLLISIONS</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — render.]">04 RENDER</button>
+            <button type="button" class="stage" style="flex:1" aria-pressed="false"
+              data-src="" data-vimeo="" data-note="[What happens in this stage — comp.]">05 COMP</button>
+          </div>
+        </div>
+        <div class="info">
+          <span class="mono accent">SHOT_030</span>
+          <h3>[Shot name — e.g. Vellum cloth]</h3>
+          <p>[2–3 lines: the challenge in this shot and how you solved it.]</p>
+          <dl class="spec">
+            <dt>SOLVER</dt><dd>Vellum</dd>
+            <dt>TASKS</dt><dd>[e.g. Vellum cloth sim, collisions, render]</dd>
+          </dl>
+          <div class="stage-note">
+            <span class="mono accent" data-stage-title>01 · SETUP</span>
+            <p data-stage-note>[What happens in this stage — setup.]</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" id="credits">
+    <h2 class="section-title">// CREDITS</h2>
+    <!-- To add a credit: copy one <li class="credit"> block and put the YouTube / Vimeo link in href.
+         It opens in a new tab and starts playing there. -->
+    <ul class="credits">
+      <li class="credit head" aria-hidden="true">
+        <span class="c-num">#</span><span class="c-title">PRODUCTION</span><span class="c-studio">STUDIO / CLIENT</span><span class="c-role">ROLE</span><span class="c-year">YEAR</span><span class="c-link"></span>
+      </li>
+      <li class="credit">
+        <span class="c-num">01</span>
+        <span class="c-title">Oniko<small>ANIMATED SHORT</small></span>
+        <span class="c-studio">UTS Animal Logic Academy</span>
+        <span class="c-role">Junior FX Artist</span>
+        <span class="c-year">2025</span>
+        <a class="c-link" href="https://www.youtube.com/watch?v=vLxRkud2I50" target="_blank" rel="noopener">watch film ↗</a>
+      </li>
+      <li class="credit">
+        <span class="c-num">02</span>
+        <span class="c-title">Occupational Hazard<small>VFX SHORT FILM</small></span>
+        <span class="c-studio">UTS Animal Logic Academy</span>
+        <span class="c-role">Junior FX Artist</span>
+        <span class="c-year">2025</span>
+        <a class="c-link" href="https://www.youtube.com/watch?v=RbY8P5AxrI8" target="_blank" rel="noopener">watch film ↗</a>
+      </li>
+    </ul>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>TRONG LE · FX / VFX Artist · Sydney</span>
+    <nav aria-label="Contact">
+      <a href="mailto:you@example.com">[your email]</a>
+      <a href="https://vimeo.com/" target="_blank" rel="noopener">vimeo</a>
+      <a href="https://www.linkedin.com/" target="_blank" rel="noopener">linkedin</a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener">instagram</a>
+      <a class="accent" href="assets/Trong-Le-CV.pdf">cv.pdf ↓</a>
+    </nav>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

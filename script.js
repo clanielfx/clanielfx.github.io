@@ -1,0 +1,265 @@
+// clanielfx — small helpers: video embeds, lightbox, videography tabs.
+// Videos: add data-vimeo="123456789" (or data-youtube="VIDEO_ID") to any .video element.
+// data-inline plays it in place (used for the demoreel); otherwise it opens in the lightbox.
+
+(function () {
+  // ===== Google Drive streaming =====
+  // Paste your Google API key here (see README: "Streaming the reel from Google Drive").
+  // Videos with data-drive="FILE_ID" then play the original file in the clanielfx player.
+  // While this is empty, they fall back to data-youtube / data-vimeo.
+  var DRIVE_API_KEY = '';
+
+  function directSrc(el) {
+    var d = el.getAttribute('data-drive');
+    if (d && DRIVE_API_KEY) return 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(d) + '?alt=media&key=' + encodeURIComponent(DRIVE_API_KEY);
+    var f = el.getAttribute('data-file');
+    if (f) return f; // a video file on the site itself, e.g. assets/reel.mp4
+    return null;
+  }
+
+  function fmt(t) {
+    if (!isFinite(t)) return '0:00';
+    t = Math.floor(t); var m = Math.floor(t / 60), s = t % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  var ICON = {
+    play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
+    pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+    vol: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>',
+    mute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+    full: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
+  };
+
+  // Builds the clanielfx player inside `host` and starts playback.
+  function mountPlayer(host, src, fallback) {
+    host.innerHTML = '';
+    host.classList.add('cfx-player');
+    host.style.cursor = 'default';
+    var label = host.getAttribute('data-quality') || 'SOURCE';
+    host.insertAdjacentHTML('beforeend',
+      '<video playsinline preload="auto"></video>' +
+      '<div class="cfx-spin" aria-hidden="true"></div>' +
+      '<div class="cfx-msg" hidden></div>' +
+      '<div class="cfx-bar">' +
+        '<button type="button" class="cfx-btn cfx-play" aria-label="Pause">' + ICON.pause + '</button>' +
+        '<span class="cfx-time">0:00 / 0:00</span>' +
+        '<div class="cfx-track"><div class="cfx-buf"></div><div class="cfx-prog"></div>' +
+        '<input class="cfx-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek"></div>' +
+        '<span class="cfx-q">' + label + '</span>' +
+        '<button type="button" class="cfx-btn cfx-vol" aria-label="Mute">' + ICON.vol + '</button>' +
+        '<button type="button" class="cfx-btn cfx-full" aria-label="Fullscreen">' + ICON.full + '</button>' +
+      '</div>');
+    var v = host.querySelector('video'), bar = host.querySelector('.cfx-bar');
+    var bPlay = host.querySelector('.cfx-play'), bVol = host.querySelector('.cfx-vol'), bFull = host.querySelector('.cfx-full');
+    var seek = host.querySelector('.cfx-seek'), prog = host.querySelector('.cfx-prog'), buf = host.querySelector('.cfx-buf');
+    var time = host.querySelector('.cfx-time'), msg = host.querySelector('.cfx-msg');
+    var scrubbing = false, hideT;
+
+    function sync() {
+      var d = v.duration || 0, p = d ? v.currentTime / d : 0;
+      prog.style.width = (p * 100) + '%';
+      if (!scrubbing) seek.value = Math.round(p * 1000);
+      time.textContent = fmt(v.currentTime) + ' / ' + fmt(d);
+      if (v.buffered.length && d) buf.style.width = (v.buffered.end(v.buffered.length - 1) / d * 100) + '%';
+    }
+    function toggle() { v.paused ? v.play() : v.pause(); }
+    function wake() {
+      host.classList.remove('idle'); clearTimeout(hideT);
+      hideT = setTimeout(function () { if (!v.paused) host.classList.add('idle'); }, 2500);
+    }
+
+    v.addEventListener('timeupdate', sync);
+    v.addEventListener('progress', sync);
+    v.addEventListener('loadedmetadata', sync);
+    v.addEventListener('waiting', function () { host.classList.add('loading'); });
+    v.addEventListener('playing', function () { host.classList.remove('loading'); wake(); });
+    v.addEventListener('canplay', function () { host.classList.remove('loading'); });
+    v.addEventListener('play', function () { bPlay.innerHTML = ICON.pause; bPlay.setAttribute('aria-label', 'Pause'); });
+    v.addEventListener('pause', function () { bPlay.innerHTML = ICON.play; bPlay.setAttribute('aria-label', 'Play'); host.classList.remove('idle'); });
+    v.addEventListener('ended', function () { host.classList.remove('idle'); });
+    v.addEventListener('error', function () {
+      host.classList.remove('loading');
+      msg.hidden = false;
+      msg.innerHTML = 'Couldn\u2019t load the video.' + (fallback ? ' <button type="button" class="cfx-fb">Play on YouTube instead</button>' : '');
+      var fb = msg.querySelector('.cfx-fb');
+      if (fb) fb.addEventListener('click', function (e) { e.stopPropagation(); host.classList.remove('cfx-player'); host.innerHTML = ''; host.appendChild(iframe(fallback)); });
+    });
+    v.addEventListener('click', toggle);
+    bPlay.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+    bVol.addEventListener('click', function (e) {
+      e.stopPropagation(); v.muted = !v.muted;
+      bVol.innerHTML = v.muted ? ICON.mute : ICON.vol; bVol.setAttribute('aria-label', v.muted ? 'Unmute' : 'Mute');
+    });
+    bFull.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (host.requestFullscreen) host.requestFullscreen();
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone
+    });
+    seek.addEventListener('input', function () {
+      scrubbing = true;
+      if (v.duration) { v.currentTime = seek.value / 1000 * v.duration; sync(); }
+    });
+    seek.addEventListener('change', function () { scrubbing = false; });
+    bar.addEventListener('click', function (e) { e.stopPropagation(); });
+    host.addEventListener('mousemove', wake);
+    host.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); }
+      else if (k === 'ArrowRight') { e.preventDefault(); v.currentTime = Math.min(v.duration || 0, v.currentTime + 5); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); v.currentTime = Math.max(0, v.currentTime - 5); }
+      else if (k === 'f') { bFull.click(); }
+      else if (k === 'm') { bVol.click(); }
+      wake();
+    });
+
+    host.classList.add('loading');
+    v.src = src;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { /* autoplay blocked: user presses play */ });
+    host.focus();
+  }
+
+  function embedUrl(el) {
+    var v = el.getAttribute('data-vimeo');
+    var y = el.getAttribute('data-youtube');
+    if (v) return 'https://player.vimeo.com/video/' + v + '?autoplay=1&title=0&byline=0&portrait=0';
+    if (y) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0';
+    return null;
+  }
+
+  function iframe(src) {
+    var f = document.createElement('iframe');
+    f.src = src;
+    f.allow = 'autoplay; fullscreen; picture-in-picture';
+    f.allowFullscreen = true;
+    f.title = 'Video player';
+    return f;
+  }
+
+  // Lightbox
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.innerHTML = '<button class="close" type="button" aria-label="Close">ESC ✕</button><div class="stage"></div>';
+  document.body.appendChild(box);
+  var stage = box.querySelector('.stage');
+
+  function openBox(node) {
+    stage.innerHTML = '';
+    stage.appendChild(node);
+    box.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeBox() {
+    box.classList.remove('open');
+    stage.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  box.addEventListener('click', function (e) {
+    if (e.target === box || e.target.closest('.close')) closeBox();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeBox();
+  });
+
+  // Videos
+  document.querySelectorAll('.video').forEach(function (el) {
+    el.setAttribute('tabindex', '0');
+    function play() {
+      if (el.classList.contains('cfx-player')) return; // already playing
+      var direct = directSrc(el);
+      var src = embedUrl(el);
+      if (direct) {
+        if (el.hasAttribute('data-inline')) {
+          el.style.backgroundImage = 'none';
+          mountPlayer(el, direct, src);
+        } else {
+          var host = document.createElement('div');
+          host.className = 'video';
+          host.setAttribute('tabindex', '0');
+          host.setAttribute('data-quality', el.getAttribute('data-quality') || '');
+          openBox(host);
+          mountPlayer(host, direct, src);
+        }
+        return;
+      }
+      if (!src) return; // placeholder with no video yet
+      if (el.hasAttribute('data-inline')) {
+        el.innerHTML = '';
+        el.appendChild(iframe(src));
+      } else {
+        var wrap = document.createElement('div');
+        wrap.className = 'video';
+        wrap.appendChild(iframe(src));
+        openBox(wrap);
+      }
+    }
+    el.addEventListener('click', play);
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
+    });
+  });
+
+  // Photo lightbox
+  document.querySelectorAll('.gallery a[href]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!/\.(jpe?g|png|webp|avif)$/i.test(a.getAttribute('href'))) return;
+      e.preventDefault();
+      var img = document.createElement('img');
+      img.src = a.getAttribute('href');
+      img.alt = (a.querySelector('img') || {}).alt || '';
+      openBox(img);
+    });
+  });
+
+  // Breakdown playbars
+  document.querySelectorAll('[data-breakdown]').forEach(function (bd) {
+    var body = bd.querySelector('.viewer-body');
+    var placeholder = body.innerHTML;
+    var label = bd.querySelector('[data-stage-label]');
+    var title = bd.querySelector('[data-stage-title]');
+    var note = bd.querySelector('[data-stage-note]');
+    var btns = bd.querySelectorAll('.stage');
+    function show(btn, i) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      var name = btn.textContent.trim().replace(/^\d+\s*/, '');
+      var tag = String(i + 1).padStart(2, '0') + ' · ' + name;
+      label.textContent = tag;
+      title.textContent = tag;
+      note.textContent = btn.getAttribute('data-note') || '';
+      var src = btn.getAttribute('data-src');
+      var vimeo = btn.getAttribute('data-vimeo');
+      body.innerHTML = '';
+      if (vimeo) {
+        body.appendChild(iframe('https://player.vimeo.com/video/' + vimeo + '?background=1&autoplay=1&loop=1&muted=1'));
+      } else if (src && /\.(mp4|webm|mov)$/i.test(src)) {
+        var v = document.createElement('video');
+        v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; v.controls = false;
+        body.appendChild(v);
+      } else if (src) {
+        var img = document.createElement('img');
+        img.src = src; img.alt = tag; img.loading = 'lazy';
+        body.appendChild(img);
+      } else {
+        body.innerHTML = placeholder;
+      }
+    }
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { show(b, i); }); });
+    if (btns.length) show(btns[0], 0);
+  });
+
+  // Videography tabs
+  var tabs = document.querySelectorAll('.tabs [data-filter]');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.getAttribute('data-filter');
+      tabs.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+      document.querySelectorAll('[data-cat]').forEach(function (card) {
+        card.hidden = !(f === 'all' || card.getAttribute('data-cat') === f);
+      });
+    });
+  });
+})();
