@@ -3,18 +3,10 @@
 // data-inline plays it in place (used for the demoreel); otherwise it opens in the lightbox.
 
 (function () {
-  // ===== Google Drive streaming =====
-  // Paste your Google API key here (see README: "Streaming the reel from Google Drive").
-  // Videos with data-drive="FILE_ID" then play the original file in the clanielfx player.
-  // While this is empty, they fall back to data-youtube / data-vimeo.
-  var DRIVE_API_KEY = '';
-
+  // A video file served directly (e.g. from R2): add data-file="https://media.claniel.com/reel.mp4"
+  // to a .video element and it plays in the clanielfx player (with data-youtube as automatic backup).
   function directSrc(el) {
-    var d = el.getAttribute('data-drive');
-    if (d && DRIVE_API_KEY) return 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(d) + '?alt=media&key=' + encodeURIComponent(DRIVE_API_KEY);
-    var f = el.getAttribute('data-file');
-    if (f) return f; // a video file on the site itself, e.g. assets/reel.mp4
-    return null;
+    return el.getAttribute('data-file') || null;
   }
 
   // Streaming playlists (.m3u8): Safari plays them natively; other browsers load hls.js on demand.
@@ -22,7 +14,10 @@
   function loadHlsLib() {
     if (!hlsLoading) hlsLoading = new Promise(function (res, rej) {
       var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+      // Pinned version + integrity hash: the browser refuses the file if it was ever altered.
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js';
+      s.integrity = 'sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg';
+      s.crossOrigin = 'anonymous';
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
     return hlsLoading;
