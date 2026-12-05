@@ -93,8 +93,8 @@
     <h2 class="section-title">// BREAKDOWNS</h2>
     <div class="breakdowns">
       <!-- BREAKDOWN 010  (to add a new shot breakdown, copy this whole <article> block)
-           data-src on the <article> = the breakdown video (.mp4 or .m3u8). It's currently served from Squarespace:
-           move it to R2 before cancelling Squarespace.
+           data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
+           move it before cancelling Squarespace.
            Each stage button = one cut of that video: data-start / data-end are seconds; the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
       <article class="breakdown" data-breakdown data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/4dd0ea97-e7f6-4c4a-9e50-412a7a47201a/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/4dd0ea97-e7f6-4c4a-9e50-412a7a47201a/thumbnail">
@@ -124,6 +124,39 @@
           <h3>Stylised smoke, fire &amp; sparks</h3>
           <p>Step-by-step breakdown for creating stylised smoke, fire and sparks in Houdini.</p>
           <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Pyro sim, VDB meshing, POP sparks, alpha from age</dd></dl>
+          <div class="stage-note">
+            <span class="mono accent" data-stage-title>01 · FINAL</span>
+            <p data-stage-note>The final shot.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- BREAKDOWN 020  (to add a new shot breakdown, copy this whole <article> block)
+           data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
+           move it before cancelling Squarespace.
+           Each stage button = one cut of that video: data-start / data-end are seconds; the cut loops while selected.
+           Rename a stage by editing the button text; data-note is the text shown under the info table. -->
+      <article class="breakdown" data-breakdown data-src="media/fx_env_melting.mp4" data-poster="media/fx_env_melting.jpg">
+        <div class="bd-media">
+          <div class="viewer">
+            <span class="corner tl" data-stage-label>01 · FINAL</span>
+            <span class="corner tr">SHOT_020</span>
+            <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
+          </div>
+          <div class="playbar" role="group" aria-label="Breakdown stages">
+            <button type="button" class="stage" aria-pressed="true" data-start="0.0" data-end="3.92"
+              data-note="The final shot.">01 FINAL</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="3.92" data-end="6.64"
+              data-note="The melt in clay render.">02 CLAY MELT</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="6.64" data-end="8.68"
+              data-note="The melt with textures and shading.">03 SHADED MELT</button>
+          </div>
+        </div>
+        <div class="info">
+          <span class="mono accent">SHOT_020</span>
+          <h3>Environment melt</h3>
+          <p>An underground set melting down around the shot: the final comp, then the melt on its own.</p>
+          <dl class="spec"><dt>SOLVER</dt><dd>Houdini</dd><dt>TASKS</dt><dd>Environment melt, look-dev, lighting &amp; comp</dd></dl>
           <div class="stage-note">
             <span class="mono accent" data-stage-title>01 · FINAL</span>
             <p data-stage-note>The final shot.</p>
