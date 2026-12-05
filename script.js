@@ -264,8 +264,31 @@
       go();
     }
     btns.forEach(function (b, i) { b.addEventListener('click', function () { show(b, i); }); });
+    // data-thumbs: grab a real frame from each cut and use it as that stage button's thumbnail
+    function grabThumbs() {
+      if (!bd.hasAttribute('data-thumbs')) return;
+      var g = document.createElement('video');
+      g.muted = true; g.playsInline = true; g.crossOrigin = 'anonymous'; g.preload = 'auto';
+      var c = document.createElement('canvas'); c.width = 320; c.height = 180;
+      var ctx = c.getContext('2d'); var i = 0;
+      function next() {
+        if (i >= btns.length) { if (g._hls) g._hls.destroy(); g.removeAttribute('src'); return; }
+        var b = btns[i];
+        var t = (parseFloat(b.getAttribute('data-start')) || 0) + 0.4;
+        g.addEventListener('seeked', function once() {
+          g.removeEventListener('seeked', once);
+          try { ctx.drawImage(g, 0, 0, c.width, c.height); b.style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', 0.7) + ')'; } catch (e) {}
+          i++; next();
+        });
+        g.currentTime = t;
+      }
+      var begin = function () { next(); };
+      if (/\.m3u8(\?|$)/i.test(src)) playHls(g, src, function () { g.addEventListener('loadeddata', begin, { once: true }); if (g.readyState >= 2) begin(); });
+      else { g.src = src; g.addEventListener('loadeddata', begin, { once: true }); }
+    }
     function start() {
       ready = true;
+      setTimeout(grabThumbs, 600);
       var cur = bd.querySelector('.stage[aria-pressed="true"]') || btns[0];
       show(cur, Array.prototype.indexOf.call(btns, cur));
     }
