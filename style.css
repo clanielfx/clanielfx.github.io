@@ -13,7 +13,8 @@
   --mute: #8A8F96;
   --accent: #5AB0FF;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  --sans: Inter, system-ui, sans-serif;
+  --sans: 'Saira', system-ui, sans-serif;
+  --display: 'Saira Condensed', 'Arial Narrow', sans-serif;
   --max: 1280px;
 }
 
@@ -313,3 +314,14 @@ img { display: block; max-width: 100%; }
   .bd-media, .breakdown .info { flex-basis: 100%; }
   .lightbox { padding: 12px; }
 }
+
+/* ---------- display font (Saira Condensed) for titles ---------- */
+.page-head h1,
+.breakdown h3,
+.card h3 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.02; }
+.page-head h1 { font-size: clamp(40px, 6vw, 60px); }
+.breakdown h3 { font-size: 30px; }
+.card h3 { font-size: 21px; }
+.c-title { font-family: var(--display); font-size: 21px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.credit.head .c-title { font-family: var(--mono); font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0.08em; }
+.playbar .stage { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 0.05em; }
