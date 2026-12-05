@@ -207,7 +207,7 @@ img { display: block; max-width: 100%; }
 .viewer-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .playbar { display: flex; gap: 3px; padding: 6px; background: var(--well); border: 1px solid var(--line); overflow-x: auto; }
 .playbar .stage {
-  min-width: 72px; min-height: 44px; padding: 0 10px; text-align: left; white-space: nowrap;
+  flex: 1 1 0; min-width: 72px; min-height: 44px; padding: 0 10px; text-align: left; white-space: nowrap;
   background: var(--raised); border: 1px solid var(--edge); color: var(--mute);
   font-family: var(--mono); font-size: 11px; cursor: pointer;
 }
