@@ -17,6 +17,27 @@
     return null;
   }
 
+  // Streaming playlists (.m3u8): Safari plays them natively; other browsers load hls.js on demand.
+  var hlsLoading = null;
+  function playHls(video, src) {
+    if (video.canPlayType('application/vnd.apple.mpegurl')) { video.src = src; video.play().catch(function () {}); return; }
+    if (!hlsLoading) hlsLoading = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+    hlsLoading.then(function () {
+      if (!window.Hls || !window.Hls.isSupported()) return;
+      var h = new window.Hls({ capLevelToPlayerSize: false, startLevel: -1 });
+      h.loadSource(src); h.attachMedia(video);
+      h.on(window.Hls.Events.MANIFEST_PARSED, function () {
+        h.currentLevel = h.levels.length - 1; // highest quality
+        video.play().catch(function () {});
+      });
+      video._hls = h;
+    }).catch(function () {});
+  }
+
   function fmt(t) {
     if (!isFinite(t)) return '0:00';
     t = Math.floor(t); var m = Math.floor(t / 60), s = t % 60;
@@ -206,7 +227,7 @@
   // Photo lightbox
   document.querySelectorAll('.gallery a[href]').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (!/\.(jpe?g|png|webp|avif)$/i.test(a.getAttribute('href'))) return;
+      if (!/\.(jpe?g|png|webp|avif)(\?|$)/i.test(a.getAttribute('href'))) return;
       e.preventDefault();
       var img = document.createElement('img');
       img.src = a.getAttribute('href');
@@ -232,9 +253,16 @@
       note.textContent = btn.getAttribute('data-note') || '';
       var src = btn.getAttribute('data-src');
       var vimeo = btn.getAttribute('data-vimeo');
+      var old = body.querySelector('video'); if (old && old._hls) old._hls.destroy();
       body.innerHTML = '';
       if (vimeo) {
         body.appendChild(iframe('https://player.vimeo.com/video/' + vimeo + '?background=1&autoplay=1&loop=1&muted=1'));
+      } else if (src && /\.m3u8(\?|$)/i.test(src)) {
+        var hv = document.createElement('video');
+        hv.autoplay = true; hv.loop = true; hv.muted = true; hv.playsInline = true;
+        var poster = btn.getAttribute('data-poster'); if (poster) hv.poster = poster;
+        body.appendChild(hv);
+        playHls(hv, src);
       } else if (src && /\.(mp4|webm|mov)$/i.test(src)) {
         var v = document.createElement('video');
         v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; v.controls = false;

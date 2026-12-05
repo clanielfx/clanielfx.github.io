@@ -59,125 +59,98 @@
     <div class="breakdowns">
       <!-- BREAKDOWN 010  (to add a new shot breakdown, copy this whole <article> block)
            Each stage button = one step. Rename a step by editing the button text.
-           data-src   = a short loop in the repo, e.g. assets/breakdowns/010_01.mp4 (or .gif / .png / .jpg)
-           data-vimeo = OR a Vimeo ID for that step
+           data-src   = the clip: an .mp4 / .m3u8 / .gif / .png / .jpg link (clips are currently served from Squarespace —
+                        move them to R2 before cancelling Squarespace), or use data-vimeo="ID"
            data-note  = the text shown under the info table for that step
            style="flex:N" = how wide the step is on the playbar. Add or delete buttons freely. -->
       <article class="breakdown" data-breakdown>
         <div class="bd-media">
           <div class="viewer">
-            <span class="corner tl" data-stage-label>01 · SOURCE</span>
+            <span class="corner tl" data-stage-label>01 · PART</span>
             <span class="corner tr">SHOT_010</span>
             <div class="viewer-body"><span class="mute">[viewport flipbook / screenshot]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" style="flex:1" aria-pressed="true"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — source.]">01 SOURCE</button>
+            <button type="button" class="stage" style="flex:2" aria-pressed="true"
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/1f5670f9-56e5-446a-946a-64538e54b7be/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/1f5670f9-56e5-446a-946a-64538e54b7be/thumbnail" data-note="[What this clip shows.]">01 PART</button>
             <button type="button" class="stage" style="flex:3" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — flip sim.]">02 FLIP SIM</button>
-            <button type="button" class="stage" style="flex:2" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — whitewater.]">03 WHITEWATER</button>
-            <button type="button" class="stage" style="flex:1" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — mesh.]">04 MESH</button>
-            <button type="button" class="stage" style="flex:2" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — render.]">05 RENDER</button>
-            <button type="button" class="stage" style="flex:1" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — comp.]">06 COMP</button>
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/d06e88e4-1451-4bf2-9f74-44f65e833a4a/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/d06e88e4-1451-4bf2-9f74-44f65e833a4a/thumbnail" data-note="[What this clip shows.]">02 PART</button>
           </div>
         </div>
         <div class="info">
           <span class="mono accent">SHOT_010</span>
-          <h3>[Shot name — e.g. FLIP ocean impact]</h3>
-          <p>[2–3 lines: the challenge in this shot and how you solved it.]</p>
-          <dl class="spec">
-            <dt>SOLVER</dt><dd>FLIP + Whitewater</dd>
-            <dt>TASKS</dt><dd>[e.g. FLIP sim, whitewater, meshing, Karma render]</dd>
-          </dl>
+          <h3>Photorealistic fire — Pyro solver</h3>
+          <p>Quick tips for photorealistic fire in Houdini: add noise to the source and include a Fuel field, add noise to velocity for more natural motion, control fire size with the pscale attribute and the number of source points, and match speed and scale to your reference — fire often moves faster than expected.</p>
+          <dl class="spec"><dt>SOLVER</dt><dd>Pyro</dd><dt>TASKS</dt><dd>Fire simulation</dd></dl>
           <div class="stage-note">
-            <span class="mono accent" data-stage-title>01 · SOURCE</span>
-            <p data-stage-note>[What happens in this stage — source.]</p>
+            <span class="mono accent" data-stage-title>01 · PART</span>
+            <p data-stage-note>[What this clip shows.]</p>
           </div>
         </div>
       </article>
 
       <!-- BREAKDOWN 020  (to add a new shot breakdown, copy this whole <article> block)
            Each stage button = one step. Rename a step by editing the button text.
-           data-src   = a short loop in the repo, e.g. assets/breakdowns/020_01.mp4 (or .gif / .png / .jpg)
-           data-vimeo = OR a Vimeo ID for that step
+           data-src   = the clip: an .mp4 / .m3u8 / .gif / .png / .jpg link (clips are currently served from Squarespace —
+                        move them to R2 before cancelling Squarespace), or use data-vimeo="ID"
            data-note  = the text shown under the info table for that step
            style="flex:N" = how wide the step is on the playbar. Add or delete buttons freely. -->
       <article class="breakdown" data-breakdown>
         <div class="bd-media">
           <div class="viewer">
-            <span class="corner tl" data-stage-label>01 · FRACTURE</span>
+            <span class="corner tl" data-stage-label>01 · PART</span>
             <span class="corner tr">SHOT_020</span>
             <div class="viewer-body"><span class="mute">[viewport flipbook / screenshot]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" style="flex:2" aria-pressed="true"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — fracture.]">01 FRACTURE</button>
-            <button type="button" class="stage" style="flex:3" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — rbd sim.]">02 RBD SIM</button>
-            <button type="button" class="stage" style="flex:4" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — pyro.]">03 PYRO</button>
+            <button type="button" class="stage" style="flex:4" aria-pressed="true"
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/4dd0ea97-e7f6-4c4a-9e50-412a7a47201a/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/4dd0ea97-e7f6-4c4a-9e50-412a7a47201a/thumbnail" data-note="[What this clip shows.]">01 PART</button>
             <button type="button" class="stage" style="flex:2" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — render.]">04 RENDER</button>
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/4d218ecf-b18c-4d88-bc53-0be40ca0b08b/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/4d218ecf-b18c-4d88-bc53-0be40ca0b08b/thumbnail" data-note="[What this clip shows.]">02 PART</button>
             <button type="button" class="stage" style="flex:2" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — comp.]">05 COMP</button>
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/27d55fba-b03e-4c9a-8035-14acfd9c8dda/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/27d55fba-b03e-4c9a-8035-14acfd9c8dda/thumbnail" data-note="[What this clip shows.]">03 PART</button>
           </div>
         </div>
         <div class="info">
           <span class="mono accent">SHOT_020</span>
-          <h3>[Shot name — e.g. Pyro explosion]</h3>
-          <p>[2–3 lines: the challenge in this shot and how you solved it.]</p>
-          <dl class="spec">
-            <dt>SOLVER</dt><dd>Pyro + RBD</dd>
-            <dt>TASKS</dt><dd>[e.g. RBD fracture, pyro sim, lighting, render]</dd>
-          </dl>
+          <h3>Stylised smoke, fire &amp; sparks</h3>
+          <p>Step-by-step breakdown for creating stylised smoke, fire and sparks in Houdini.</p>
+          <dl class="spec"><dt>SOLVER</dt><dd>Pyro</dd><dt>TASKS</dt><dd>Stylised smoke, fire &amp; sparks</dd></dl>
           <div class="stage-note">
-            <span class="mono accent" data-stage-title>01 · FRACTURE</span>
-            <p data-stage-note>[What happens in this stage — fracture.]</p>
+            <span class="mono accent" data-stage-title>01 · PART</span>
+            <p data-stage-note>[What this clip shows.]</p>
           </div>
         </div>
       </article>
 
       <!-- BREAKDOWN 030  (to add a new shot breakdown, copy this whole <article> block)
            Each stage button = one step. Rename a step by editing the button text.
-           data-src   = a short loop in the repo, e.g. assets/breakdowns/030_01.mp4 (or .gif / .png / .jpg)
-           data-vimeo = OR a Vimeo ID for that step
+           data-src   = the clip: an .mp4 / .m3u8 / .gif / .png / .jpg link (clips are currently served from Squarespace —
+                        move them to R2 before cancelling Squarespace), or use data-vimeo="ID"
            data-note  = the text shown under the info table for that step
            style="flex:N" = how wide the step is on the playbar. Add or delete buttons freely. -->
       <article class="breakdown" data-breakdown>
         <div class="bd-media">
           <div class="viewer">
-            <span class="corner tl" data-stage-label>01 · SETUP</span>
+            <span class="corner tl" data-stage-label>01 · PART</span>
             <span class="corner tr">SHOT_030</span>
             <div class="viewer-body"><span class="mute">[viewport flipbook / screenshot]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" style="flex:2" aria-pressed="true"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — setup.]">01 SETUP</button>
-            <button type="button" class="stage" style="flex:3" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — vellum sim.]">02 VELLUM SIM</button>
+            <button type="button" class="stage" style="flex:3" aria-pressed="true"
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/d4f023c3-6b31-4bb0-8a47-046e0ab75e46/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/d4f023c3-6b31-4bb0-8a47-046e0ab75e46/thumbnail" data-note="[What this clip shows.]">01 PART</button>
             <button type="button" class="stage" style="flex:2" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — collisions.]">03 COLLISIONS</button>
-            <button type="button" class="stage" style="flex:2" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — render.]">04 RENDER</button>
-            <button type="button" class="stage" style="flex:1" aria-pressed="false"
-              data-src="" data-vimeo="" data-note="[What happens in this stage — comp.]">05 COMP</button>
+              data-src="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/545b00bc-f551-47b2-94f2-932fb2ea77c7/playlist.m3u8" data-poster="https://video.squarespace-cdn.com/content/v1/60fbc285f23d1d059bd7e64b/545b00bc-f551-47b2-94f2-932fb2ea77c7/thumbnail" data-note="[What this clip shows.]">02 PART</button>
           </div>
         </div>
         <div class="info">
           <span class="mono accent">SHOT_030</span>
-          <h3>[Shot name — e.g. Vellum cloth]</h3>
-          <p>[2–3 lines: the challenge in this shot and how you solved it.]</p>
-          <dl class="spec">
-            <dt>SOLVER</dt><dd>Vellum</dd>
-            <dt>TASKS</dt><dd>[e.g. Vellum cloth sim, collisions, render]</dd>
-          </dl>
+          <h3>Comp, lighting &amp; rotoscope</h3>
+          <p>Comp, lighting and rotoscope breakdown. Shoutout to Alexandre Chabot for helping me comp this shot.</p>
+          <dl class="spec"><dt>TASKS</dt><dd>Comp · Lighting · Roto</dd><dt>THANKS</dt><dd><a class="accent" href="https://alexchabot.artstation.com" target="_blank" rel="noopener">Alexandre Chabot ↗</a></dd></dl>
           <div class="stage-note">
-            <span class="mono accent" data-stage-title>01 · SETUP</span>
-            <p data-stage-note>[What happens in this stage — setup.]</p>
+            <span class="mono accent" data-stage-title>01 · PART</span>
+            <p data-stage-note>[What this clip shows.]</p>
           </div>
         </div>
       </article>
@@ -215,11 +188,9 @@
   <div class="wrap">
     <span>TRONG LE · FX / VFX Artist · Sydney</span>
     <nav aria-label="Contact">
-      <a href="mailto:you@example.com">[your email]</a>
-      <a href="https://vimeo.com/" target="_blank" rel="noopener">vimeo</a>
-      <a href="https://www.linkedin.com/" target="_blank" rel="noopener">linkedin</a>
-      <a href="https://www.instagram.com/" target="_blank" rel="noopener">instagram</a>
-      <a class="accent" href="assets/Trong-Le-CV.pdf">cv.pdf ↓</a>
+      <a href="mailto:claniel@claniel.com">claniel@claniel.com</a>
+      <a href="https://www.linkedin.com/in/clanielfx/" target="_blank" rel="noopener">linkedin</a>
+      <a href="https://www.instagram.com/clanielfx/" target="_blank" rel="noopener">instagram</a>
     </nav>
   </div>
 </footer>
