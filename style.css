@@ -325,3 +325,7 @@ img { display: block; max-width: 100%; }
 .c-title { font-family: var(--display); font-size: 21px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
 .credit.head .c-title { font-family: var(--mono); font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0.08em; }
 .playbar .stage { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 0.05em; }
+
+/* many stages: wrap onto two rows instead of scrolling */
+.playbar { flex-wrap: wrap; }
+.playbar .stage { flex: 1 1 auto; }

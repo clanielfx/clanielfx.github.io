@@ -250,17 +250,31 @@
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     var poster = bd.getAttribute('data-poster'); if (poster) v.poster = poster;
     body.innerHTML = ''; body.appendChild(v);
+    // Cuts are frame numbers: data-start = first frame, data-end = first frame of the NEXT cut.
+    var fps = parseFloat(bd.getAttribute('data-fps')) || 24, f = 1 / fps;
     var cut = { a: 0, b: Infinity }, ready = false;
-    v.addEventListener('timeupdate', function () { if (v.currentTime >= cut.b - 0.04) v.currentTime = cut.a; });
-    v.addEventListener('ended', function () { v.currentTime = cut.a; v.play().catch(function () {}); });
-    function go() { if (!ready) return; v.currentTime = cut.a; v.play().catch(function () {}); }
+    // seek to the middle of the first frame so the decoder never lands on the previous cut's last frame
+    function toStart() { v.currentTime = cut.a + f * 0.5; }
+    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      // frame-exact: checked on every presented frame; jump back as soon as the cut's LAST frame is on screen
+      var onFrame = function (now, meta) {
+        if (meta.mediaTime >= cut.b - f * 1.5 && !v.seeking) toStart();
+        v.requestVideoFrameCallback(onFrame);
+      };
+      v.requestVideoFrameCallback(onFrame);
+    } else {
+      // older browsers: timeupdate only fires ~4x a second, so loop a little early to never show the next cut
+      v.addEventListener('timeupdate', function () { if (v.currentTime >= cut.b - 0.3) toStart(); });
+    }
+    v.addEventListener('ended', function () { toStart(); v.play().catch(function () {}); });
+    function go() { if (!ready) return; toStart(); v.play().catch(function () {}); }
     function show(btn, i) {
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       var name = btn.getAttribute('data-label') || btn.textContent.trim().replace(/^\d+\s*/, '');
       var tag = String(i + 1).padStart(2, '0') + ' · ' + name;
       label.textContent = tag; title.textContent = tag;
       note.textContent = btn.getAttribute('data-note') || '';
-      cut = { a: parseFloat(btn.getAttribute('data-start')) || 0, b: parseFloat(btn.getAttribute('data-end')) || Infinity };
+      cut = { a: (parseFloat(btn.getAttribute('data-start')) || 0) / fps, b: (parseFloat(btn.getAttribute('data-end')) || Infinity) / fps };
       go();
     }
     btns.forEach(function (b, i) { b.addEventListener('click', function () { show(b, i); }); });
@@ -274,7 +288,7 @@
       function next() {
         if (i >= btns.length) { if (g._hls) g._hls.destroy(); g.removeAttribute('src'); return; }
         var b = btns[i];
-        var t = (parseFloat(b.getAttribute('data-start')) || 0) + 0.4;
+        var t = ((parseFloat(b.getAttribute('data-start')) || 0) + 10) / fps;
         g.addEventListener('seeked', function once() {
           g.removeEventListener('seeked', once);
           try { ctx.drawImage(g, 0, 0, c.width, c.height); b.style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', 0.7) + ')'; } catch (e) {}
