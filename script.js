@@ -144,7 +144,9 @@
   function embedUrl(el) {
     var v = el.getAttribute('data-vimeo');
     var y = el.getAttribute('data-youtube');
-    if (v) return 'https://player.vimeo.com/video/' + v + '?autoplay=1&title=0&byline=0&portrait=0';
+    // unlisted Vimeo videos also need their private key: data-vimeo-h="56a86691b8"
+    var vh = el.getAttribute('data-vimeo-h');
+    if (v) return 'https://player.vimeo.com/video/' + encodeURIComponent(v) + '?autoplay=1&title=0&byline=0&portrait=0' + (vh ? '&h=' + encodeURIComponent(vh) : '');
     if (y) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0';
     return null;
   }
