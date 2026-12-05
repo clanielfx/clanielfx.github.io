@@ -256,7 +256,8 @@
     function go() { if (!ready) return; v.currentTime = cut.a; v.play().catch(function () {}); }
     function show(btn, i) {
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      var tag = String(i + 1).padStart(2, '0') + ' · ' + btn.textContent.trim().replace(/^\d+\s*/, '');
+      var name = btn.getAttribute('data-label') || btn.textContent.trim().replace(/^\d+\s*/, '');
+      var tag = String(i + 1).padStart(2, '0') + ' · ' + name;
       label.textContent = tag; title.textContent = tag;
       note.textContent = btn.getAttribute('data-note') || '';
       cut = { a: parseFloat(btn.getAttribute('data-start')) || 0, b: parseFloat(btn.getAttribute('data-end')) || Infinity };
