@@ -363,32 +363,9 @@
     if (text) e.textContent = text;
     svg.appendChild(e); return e;
   }
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, wid = 0;
   function wire(x1, y1, x2, y2, cls) {
     var m = Math.max(40, (y2 - y1) / 2);
-    var p = el('path', { d: 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (y2 - m) + ' ' + x2 + ' ' + y2, 'class': cls || '' });
-    if (!still) flow(p);
-  }
-  // Points flowing down a wire, like particles advected along a curve: every few seconds a short
-  // streak of 4 points (head bright, tail fading) runs from the output to the next node's input.
-  function flow(path) {
-    var id = 'w' + (wid++), len = path.getTotalLength();
-    path.setAttribute('id', id);
-    var dur = Math.max(1.6, len / 90), every = dur + 2.5 + Math.random() * 3, off = Math.random() * every;
-    for (var k = 0; k < 4; k++) {
-      var c = el('circle', { r: (2.2 - k * 0.4).toFixed(1), 'class': 'pt', opacity: 0 });
-      c.style.fillOpacity = (0.9 - k * 0.2).toFixed(2);
-      var t0 = (off + k * 0.05).toFixed(2) + 's', frac = (dur / every).toFixed(3);
-      var mv = document.createElementNS(NS, 'animateMotion');
-      mv.setAttribute('dur', every + 's'); mv.setAttribute('begin', t0); mv.setAttribute('repeatCount', 'indefinite');
-      mv.setAttribute('keyPoints', '0;1;1'); mv.setAttribute('keyTimes', '0;' + frac + ';1'); mv.setAttribute('calcMode', 'linear');
-      var mp = document.createElementNS(NS, 'mpath'); mp.setAttribute('href', '#' + id); mv.appendChild(mp);
-      var op = document.createElementNS(NS, 'animate');
-      op.setAttribute('attributeName', 'opacity'); op.setAttribute('dur', every + 's'); op.setAttribute('begin', t0);
-      op.setAttribute('repeatCount', 'indefinite'); op.setAttribute('values', '0;1;1;0;0');
-      op.setAttribute('keyTimes', '0;' + (frac * 0.1).toFixed(3) + ';' + (frac * 0.85).toFixed(3) + ';' + frac + ';1');
-      c.appendChild(mv); c.appendChild(op);
-    }
+    el('path', { d: 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (y2 - m) + ' ' + x2 + ' ' + y2, 'class': cls || '' });
   }
   function box(r) {
     var b = r.getBoundingClientRect();
