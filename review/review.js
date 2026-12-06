@@ -304,9 +304,26 @@
     return project + (ver ? ' ' + ver : '') + ' — review notes' + (who ? ' from ' + who : '') + '\n\n' +
       notes.map(function (n) { return n.t + '  ' + n.n; }).join('\n') + '\n';
   }
+  // Notes go straight to Trong's inbox through his own Google Apps Script (sent from claniel@claniel.com
+  // to claniel@claniel.com); the client doesn't need any email app or sign-in.
+  var MAIL_URL = 'https://script.google.com/macros/s/AKfycbyzD7X6VFJN-ChcXmP2szYuGiuzLM2le6VkNj5TrKZ8ixskN9YLF6TP2gNUyDUoEyA2/exec';
+  var sentKey = 'cfx-review:sent:' + (okId ? id : 'none');
   $('rv-mail').addEventListener('click', function () {
-    var subject = 'Review notes: ' + project + (ver ? ' ' + ver : '');
-    location.href = 'mailto:claniel@claniel.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text());
+    var b = $('rv-mail'), who = $('rv-who').value.trim();
+    if (!who) { $('rv-who').focus(); $('rv-who').placeholder = 'Add your name first'; return; }
+    b.disabled = true; b.textContent = 'Sending…';
+    var link = location.origin + location.pathname + location.hash;
+    fetch(MAIL_URL, {
+      method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ project: project, ver: ver, who: who, notes: text(), link: link, hp: $('rv-hp').value })
+    }).then(function () {
+      b.textContent = 'Sent to Trong ✓';
+      try { localStorage.setItem(sentKey, String(Date.now())); } catch (e) {}
+      $('rv-sent').hidden = false;
+      setTimeout(function () { b.textContent = 'Send notes to Trong →'; b.disabled = !notes.length; }, 4000);
+    }, function () {
+      b.textContent = 'Couldn’t send. Try again'; b.disabled = false;
+    });
   });
   $('rv-copy').addEventListener('click', function () {
     var b = $('rv-copy');

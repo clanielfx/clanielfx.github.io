@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client review — clanielfx</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com https://drive.google.com https://*.googleusercontent.com; media-src https://www.googleapis.com https://*.googleusercontent.com; frame-src https://www.youtube-nocookie.com https://drive.google.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com https://drive.google.com https://*.googleusercontent.com; media-src https://www.googleapis.com https://*.googleusercontent.com; frame-src https://www.youtube-nocookie.com https://drive.google.com; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#121315">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=39">
+<link rel="stylesheet" href="/style.css?v=40">
 </head>
 <body class="rv">
 <header class="site-header">
@@ -67,13 +67,15 @@
       <ol id="rv-list" class="rv-list"></ol>
       <div class="rv-send">
         <label class="rv-name"><span class="mono mute">your name</span><input id="rv-who" type="text" maxlength="80" placeholder="Name" aria-label="Your name"></label>
+        <input id="rv-hp" class="rv-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn rv-primary" id="rv-mail" type="button">Send notes to Trong →</button>
         <button class="btn" id="rv-copy" type="button">Copy notes</button>
+        <p class="mono accent rv-small" id="rv-sent" hidden>Sent. Trong has your notes; you can keep adding and send again.</p>
         <p class="mono mute rv-small">Notes stay on this device until you send them.</p>
       </div>
     </aside>
   </div>
 </main>
-<script src="/review/review.js?v=39"></script>
+<script src="/review/review.js?v=40"></script>
 </body>
 </html>
