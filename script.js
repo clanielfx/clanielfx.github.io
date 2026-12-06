@@ -348,8 +348,7 @@
 })();
 
 // Node wires: draw the page as a Houdini network. Every [data-node] is a node with an input dot on top
-// and an output dot underneath; consecutive nodes are wired together. On wide screens two small side
-// networks (pyro and FLIP) are drawn in the margins and wired into the first and third breakdowns.
+// and an output dot underneath; consecutive nodes are wired together.
 (function () {
   var nodes = document.querySelectorAll('[data-node]');
   if (nodes.length < 2) return;
@@ -371,28 +370,6 @@
     var b = r.getBoundingClientRect();
     return { l: b.left + scrollX, t: b.top + scrollY, w: b.width, h: b.height };
   }
-  var SIDE = {
-    left: { target: 0, names: ['sphere1', 'scatter1', 'pyrosource1', 'pyrosolver1', 'OUT_SMOKE'] },
-    right: { target: 2, names: ['grid1', 'flipsource1', 'flipsolver1', 'vdbfromparticles1', 'OUT_FLIP'] }
-  };
-  function sideNet(side, b, gutter) {
-    var NW = 84, NH = 22, GAP = 56, n = SIDE[side].names.length;
-    var x = side === 'left' ? 28 : b.l + b.w + gutter - 28 - NW;
-    var y0 = b.t - (n * NH + (n - 1) * GAP) - 40;
-    SIDE[side].names.forEach(function (name, i) {
-      var y = y0 + i * (NH + GAP), last = i === n - 1, c = last ? ' disp' : '';
-      if (i) wire(x + NW / 2, y - GAP, x + NW / 2, y, 'side');
-      el('rect', { x: x, y: y, width: NW, height: NH, rx: 4, 'class': 'n-box' + c });
-      el('rect', { x: x + NW - 12, y: y, width: 12, height: NH, rx: 3, 'class': 'n-flag' + c });
-      var lx = side === 'left' ? x + NW + 10 : x - 10;
-      el('text', { x: lx, y: y + 15, 'text-anchor': side === 'left' ? 'start' : 'end', 'class': c.trim() }, name);
-    });
-    // OUT node -> the breakdown's top edge, entering from the side like a second input
-    var ox = x + NW / 2, oy = y0 + (n - 1) * (NH + GAP) + NH;
-    var ix = side === 'left' ? b.l + 28 : b.l + b.w - 28;
-    wire(ox, oy, ix, b.t, 'side');
-    el('circle', { cx: ix, cy: b.t, r: 4, 'class': 'dot' });
-  }
   function draw() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var doc = document.documentElement;
@@ -405,13 +382,6 @@
       if (i) el('circle', { cx: cx, cy: b.t, r: 4, 'class': 'dot' });
       if (i < bs.length - 1) el('circle', { cx: cx, cy: b.t + b.h, r: 4, 'class': 'dot' });
     });
-    var bds = document.querySelectorAll('.breakdown[data-node]');
-    var gutter = bds.length ? bds[0].getBoundingClientRect().left : 0;
-    if (gutter >= 250) {
-      ['left', 'right'].forEach(function (s) {
-        var t = bds[SIDE[s].target]; if (t) sideNet(s, box(t), gutter);
-      });
-    }
   }
   var raf = 0;
   function later() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
