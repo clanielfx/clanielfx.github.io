@@ -396,7 +396,8 @@
   function draw() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var doc = document.documentElement;
-    svg.setAttribute('width', doc.scrollWidth); svg.setAttribute('height', doc.scrollHeight);
+    svg.setAttribute('width', 0); svg.setAttribute('height', 0);   // measure the page without the wire layer
+    svg.setAttribute('width', doc.clientWidth); svg.setAttribute('height', doc.scrollHeight);
     var bs = [].map.call(nodes, box).filter(function (b) { return b.h > 0; });
     bs.forEach(function (b, i) {
       var cx = b.l + b.w / 2;

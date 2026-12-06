@@ -32,7 +32,7 @@ main { flex: 1; }
 
 /* Node wires: script.js draws an SVG behind the page that wires the sections together
    like a Houdini network (every element with data-node is a node). */
-.net { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; overflow: visible; }
+.net { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; overflow: hidden; max-width: 100%; }
 .net path { fill: none; stroke: #B4B9BF; stroke-opacity: .22; stroke-width: 1.5; }
 .net path.side { stroke-opacity: .14; stroke-width: 1.2; }
 .net .dot { fill: #121315; stroke: #B4B9BF; stroke-opacity: .45; stroke-width: 1.5; }
