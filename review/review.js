@@ -196,10 +196,28 @@
       b.addEventListener('click', function () { start(p); });
       list.appendChild(b); return b;
     });
-    function sync(hard) {
-      if (!B || !isFinite(B.duration)) return;
-      var t = Math.min(A.currentTime, B.duration - 0.05);
-      if (Math.abs(B.currentTime - t) > (hard ? 0.02 : 0.15)) B.currentTime = t;
+    // Sync loop (like RV): B follows A. Small drift is absorbed by nudging B's speed; big jumps re-seek B;
+    // if B is still buffering while A plays, A waits on that frame until B catches up.
+    var held = false, loop = 0;
+    function tick() {
+      if (!pick || !B || !isFinite(B.duration)) return;
+      var t = Math.min(A.currentTime, B.duration - 0.05), diff = t - B.currentTime;
+      if (A.paused && !held) {
+        if (!B.paused) B.pause();
+        if (Math.abs(diff) > 0.02 && !B.seeking) B.currentTime = t;
+        B.playbackRate = A.playbackRate;
+        return;
+      }
+      if (B.seeking || B.readyState < 3) {
+        if (!A.paused) { held = true; A.pause(); }
+        if (!B.seeking && Math.abs(diff) > 0.5) B.currentTime = t;
+        return;
+      }
+      if (held) { held = false; A.play().catch(function () {}); return; }
+      if (B.paused) B.play().catch(function () {});
+      if (Math.abs(diff) > 0.5) { B.currentTime = t + 0.05; B.playbackRate = A.playbackRate; }
+      else if (Math.abs(diff) > 0.03) B.playbackRate = A.playbackRate * (1 + Math.max(-0.1, Math.min(0.1, diff * 0.6)));
+      else B.playbackRate = A.playbackRate;
     }
     function setMode(m) {
       mode = m;
@@ -215,25 +233,23 @@
       if (!B) {
         B = document.createElement('video'); B.className = 'rv-b'; B.muted = true; B.playsInline = true; B.preload = 'auto';
         A.insertAdjacentElement('afterend', B);
-        B.addEventListener('loadedmetadata', function () { sync(true); if (!A.paused) B.play().catch(function () {}); });
+        ['loadedmetadata', 'canplay', 'seeked'].forEach(function (ev) { B.addEventListener(ev, tick); });
       }
       B.src = 'https://www.googleapis.com/drive/v3/files/' + p.id + '?alt=media&key=' + DRIVE_KEY;
       labB.textContent = 'B · ' + p.ver;
       btns.forEach(function (b, i) { b.setAttribute('aria-pressed', prev[i] === p ? 'true' : 'false'); });
       frame.classList.add('cmp'); cmpBar.hidden = false; tip.hidden = false;
+      clearInterval(loop); loop = setInterval(tick, 100);
       setMode(mode);
     }
     function stop() {
+      clearInterval(loop); pick = null; if (held) { held = false; A.play().catch(function () {}); }
       if (B) { B.pause(); B.removeAttribute('src'); B.load(); }
       frame.classList.remove('cmp', 'cmp-wipe', 'cmp-side', 'cmp-flip', 'show-a');
       cmpBar.hidden = true; tip.hidden = true; pick = null;
       btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     }
-    A.addEventListener('play', function () { if (pick && B) { sync(true); B.play().catch(function () {}); } });
-    A.addEventListener('pause', function () { if (pick && B) { B.pause(); sync(true); } });
-    A.addEventListener('seeked', function () { if (pick) sync(true); });
-    A.addEventListener('timeupdate', function () { if (pick) sync(false); });
-    A.addEventListener('ratechange', function () { if (B) B.playbackRate = A.playbackRate; });
+    ['play', 'pause', 'seeking', 'seeked', 'ratechange'].forEach(function (ev) { A.addEventListener(ev, tick); });
     cmpBar.querySelectorAll('[data-mode]').forEach(function (b) {
       b.addEventListener('click', function () { if (b.dataset.mode === 'flip' && mode === 'flip') flip(); else setMode(b.dataset.mode); });
     });
