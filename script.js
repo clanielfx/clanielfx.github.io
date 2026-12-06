@@ -373,19 +373,19 @@
   }
   var SIDE = {
     left: { target: 0, names: ['sphere1', 'scatter1', 'pyrosource1', 'pyrosolver1', 'OUT_SMOKE'] },
-    right: { target: 2, names: ['grid1', 'flipsource1', 'flipsolver1', 'particlefluidsurface1', 'OUT_FLIP'] }
+    right: { target: 2, names: ['grid1', 'flipsource1', 'flipsolver1', 'vdbfromparticles1', 'OUT_FLIP'] }
   };
   function sideNet(side, b, gutter) {
-    var NW = 96, NH = 24, GAP = 58, n = SIDE[side].names.length;
-    var x = side === 'left' ? b.l - gutter / 2 - NW / 2 : b.l + b.w + gutter / 2 - NW / 2;
+    var NW = 84, NH = 22, GAP = 56, n = SIDE[side].names.length;
+    var x = side === 'left' ? 28 : b.l + b.w + gutter - 28 - NW;
     var y0 = b.t - (n * NH + (n - 1) * GAP) - 40;
     SIDE[side].names.forEach(function (name, i) {
       var y = y0 + i * (NH + GAP), last = i === n - 1, c = last ? ' disp' : '';
       if (i) wire(x + NW / 2, y - GAP, x + NW / 2, y, 'side');
       el('rect', { x: x, y: y, width: NW, height: NH, rx: 4, 'class': 'n-box' + c });
       el('rect', { x: x + NW - 12, y: y, width: 12, height: NH, rx: 3, 'class': 'n-flag' + c });
-      var lx = side === 'left' ? x - 10 : x + NW + 10;
-      el('text', { x: lx, y: y + 16, 'text-anchor': side === 'left' ? 'end' : 'start', 'class': c.trim() }, name);
+      var lx = side === 'left' ? x + NW + 10 : x - 10;
+      el('text', { x: lx, y: y + 15, 'text-anchor': side === 'left' ? 'start' : 'end', 'class': c.trim() }, name);
     });
     // OUT node -> the breakdown's top edge, entering from the side like a second input
     var ox = x + NW / 2, oy = y0 + (n - 1) * (NH + GAP) + NH;
@@ -406,7 +406,7 @@
     });
     var bds = document.querySelectorAll('.breakdown[data-node]');
     var gutter = bds.length ? bds[0].getBoundingClientRect().left : 0;
-    if (gutter >= 170) {
+    if (gutter >= 250) {
       ['left', 'right'].forEach(function (s) {
         var t = bds[SIDE[s].target]; if (t) sideNet(s, box(t), gutter);
       });
