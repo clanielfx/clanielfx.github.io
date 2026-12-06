@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <header class="site-header">
@@ -47,6 +47,7 @@
     <div class="tabs" role="tablist" aria-label="Filter by industry">
       <button type="button" role="tab" data-filter="all" aria-selected="true">/all_industries</button>
       <button type="button" role="tab" data-filter="entertainment" aria-selected="false" title="Music videos, dance, live performance">/entertainment</button>
+      <button type="button" role="tab" data-filter="fashion" aria-selected="false" title="Fashion and swimwear brands, store launches">/fashion</button>
       <button type="button" role="tab" data-filter="automotive" aria-selected="false" title="Vehicle launches, dealerships, motorsport">/automotive</button>
       <button type="button" role="tab" data-filter="corporate" aria-selected="false" title="Brand campaigns, government and corporate communications">/corporate_government</button>
       <button type="button" role="tab" data-filter="industrial" aria-selected="false" title="Construction, equipment hire, property development">/industrial</button>
@@ -56,6 +57,26 @@
       <button type="button" role="tab" data-filter="retail" aria-selected="false" title="Shops and brands">/retail</button>
     </div>
     <div class="grid wide">
+      <article class="card" data-cat="entertainment">
+        <div class="video" data-file="media/rechelle_debut_hd.mp4" data-file-m="media/rechelle_debut_m.mp4" data-quality="1080P" role="button" aria-label="Play Rechelle - Debut Show Recap" data-bg="media/thumbs/rechelle_debut.jpg"><span class="badge">ENTERTAINMENT</span><span class="play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></div>
+        <h3>Rechelle - Debut Show Recap</h3>
+        <p>Shoot &amp; edit · 2026</p>
+      </article>
+      <article class="card" data-cat="entertainment">
+        <div class="video" data-file="media/ltw26teen_hd.mp4" data-file-m="media/ltw26teen_m.mp4" data-quality="1080P" role="button" aria-label="Play Light The Way 2026 - Teen Highlights" data-bg="media/thumbs/ltw26teen.jpg"><span class="badge">ENTERTAINMENT</span><span class="play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></div>
+        <h3>Light The Way 2026 - Teen Highlights</h3>
+        <p>Shoot &amp; edit · 2026</p>
+      </article>
+      <article class="card" data-cat="fashion">
+        <div class="video" data-file="media/suzieq1_hd.mp4" data-file-m="media/suzieq1_m.mp4" data-quality="1080P" role="button" aria-label="Play SuzieQ - Alexandria Shop Opening" data-bg="media/thumbs/suzieq1.jpg"><span class="badge">FASHION</span><span class="play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></div>
+        <h3>SuzieQ - Alexandria Shop Opening</h3>
+        <p>Shoot &amp; edit · 2026</p>
+      </article>
+      <article class="card" data-cat="fashion">
+        <div class="video" data-file="media/suzieq2_hd.mp4" data-file-m="media/suzieq2_m.mp4" data-quality="1080P" role="button" aria-label="Play SuzieQ - Alexandria Shop Opening (Cut 2)" data-bg="media/thumbs/suzieq2.jpg"><span class="badge">FASHION</span><span class="play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></div>
+        <h3>SuzieQ - Alexandria Shop Opening (Cut 2)</h3>
+        <p>Shoot &amp; edit · 2026</p>
+      </article>
       <article class="card" data-cat="entertainment">
         <div class="video" data-youtube="x7EqDNDqkdE" role="button" aria-label="Play Rechelle - Don't Let Go (Official Music Video)" data-bg="https://i.ytimg.com/vi/x7EqDNDqkdE/hqdefault.jpg"><span class="badge">ENTERTAINMENT</span><span class="play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></div>
         <h3>Rechelle - Don't Let Go (Official Music Video)</h3>
@@ -289,6 +310,6 @@
     </nav>
   </div>
 </footer>
-<script src="script.js?v=49"></script>
+<script src="script.js?v=50"></script>
 </body>
 </html>
