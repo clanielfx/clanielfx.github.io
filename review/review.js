@@ -25,7 +25,7 @@
   }
   // Drive API key, public by design: Google only accepts it from claniel.com and only for the Drive API,
   // so it can only read files that are already shared "anyone with the link".
-  var KEY = 'AIzaSyCK07EDolZKZ1_4-HKfXvj1-EsSI09CzzY';
+  var DRIVE_KEY = 'AIzaSyCK07EDolZKZ1_4-HKfXvj1-EsSI09CzzY';
   var dl = $('rv-dl');
   var yt = q.get('y') || '';
   var okYt = /^[\w-]{11}$/.test(yt);
@@ -150,7 +150,7 @@
     var v = document.createElement('video');
     v.playsInline = true; v.preload = 'metadata';
     v.poster = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1920';
-    v.src = 'https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&key=' + KEY;
+    v.src = 'https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&key=' + DRIVE_KEY;
     frame.innerHTML = ''; frame.appendChild(v);
     var waiting = false, vstarted = false;
     drv = controls({
@@ -217,7 +217,7 @@
         A.insertAdjacentElement('afterend', B);
         B.addEventListener('loadedmetadata', function () { sync(true); if (!A.paused) B.play().catch(function () {}); });
       }
-      B.src = 'https://www.googleapis.com/drive/v3/files/' + p.id + '?alt=media&key=' + KEY;
+      B.src = 'https://www.googleapis.com/drive/v3/files/' + p.id + '?alt=media&key=' + DRIVE_KEY;
       labB.textContent = 'B · ' + p.ver;
       btns.forEach(function (b, i) { b.setAttribute('aria-pressed', prev[i] === p ? 'true' : 'false'); });
       frame.classList.add('cmp'); cmpBar.hidden = false; tip.hidden = false;
