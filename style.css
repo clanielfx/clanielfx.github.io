@@ -442,3 +442,6 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-yt:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border: 0; }
 .rv-poster { position: absolute; inset: 0; z-index: 1; background: #000 center / cover no-repeat; pointer-events: none; transition: opacity .25s; }
 .rv-yt.rv-started .rv-poster { opacity: 0; }
+/* crop YouTube's title strip (top) and logo (bottom): the player is taller than the frame, the 16:9 video
+   sits centred in it, and the extra bands holding YouTube's overlays are cut off by overflow:hidden */
+.rv-yt iframe { top: -90px; bottom: auto; height: calc(100% + 180px); }
