@@ -33,7 +33,7 @@ main { flex: 1; }
 /* Background: faint Houdini node networks (media/nodes.svg, made by mknodes.py), fixed behind the page */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: url(media/nodes.svg) center top / cover no-repeat;
+  background: url(media/nodes.svg?v=2) center top / cover no-repeat;
   -webkit-mask-image: linear-gradient(#000 80%, transparent);
           mask-image: linear-gradient(#000 80%, transparent);
 }
