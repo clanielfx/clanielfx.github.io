@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client review — clanielfx</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://drive.google.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com https://drive.google.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#121315">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=21">
+<link rel="stylesheet" href="/style.css?v=22">
 </head>
 <body class="rv">
 <header class="site-header">
@@ -35,14 +35,15 @@
   <div class="rv-grid">
     <div class="rv-player">
       <div class="rv-frame" id="rv-frame"><p class="mono mute rv-empty">No video in this link.</p></div>
-      <p class="mono mute rv-hint">Tip: pause, read the time on the player, then add a note with that time.</p>
+      <p class="mono mute rv-hint">Tip: pause where you want to comment, then add a note.</p>
     </div>
     <aside class="rv-notes" aria-label="Notes">
       <h2 class="mono">// NOTES <span id="rv-count" class="mute"></span></h2>
       <form id="rv-form" class="rv-form" autocomplete="off">
-        <label class="rv-time"><span class="mono mute">time</span>
-          <input id="rv-t" type="text" inputmode="numeric" placeholder="0:00" pattern="[0-9]{1,2}(:[0-5][0-9]){1,2}" required aria-label="Time in the video (m:ss)">
-        </label>
+        <div class="rv-time"><label class="rv-tl"><span class="mono mute">time</span>
+          <input id="rv-t" type="text" inputmode="numeric" placeholder="0:00" pattern="[0-9]{1,2}(:[0-5][0-9]){1,2}" required aria-label="Time in the video (m:ss)"></label>
+          <button type="button" class="rv-now mono" id="rv-now" hidden>⟲ now</button>
+        </div>
         <label class="rv-text"><span class="mono mute">note</span>
           <textarea id="rv-n" rows="3" maxlength="1000" placeholder="e.g. Can we hold this shot a bit longer?" required aria-label="Note"></textarea>
         </label>
@@ -58,6 +59,6 @@
     </aside>
   </div>
 </main>
-<script src="/review/review.js?v=21"></script>
+<script src="/review/review.js?v=22"></script>
 </body>
 </html>

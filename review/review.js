@@ -13,18 +13,50 @@
   $('rv-ver').textContent = ver ? ver.toUpperCase() : 'IN REVIEW';
 
   var dl = $('rv-dl');
-  if (okId) {
+  var yt = q.get('y') || '';
+  var okYt = /^[\w-]{11}$/.test(yt);
+  var frame = $('rv-frame');
+  var player = null;      // the YouTube iframe, when there is one
+  var now = null;         // current playback time reported by YouTube (seconds)
+  function mount(src, refPolicy) {
     var f = document.createElement('iframe');
-    f.src = 'https://drive.google.com/file/d/' + id + '/preview';
-    f.allow = 'autoplay; fullscreen';
+    f.src = src;
+    f.allow = 'autoplay; fullscreen; picture-in-picture';
     f.allowFullscreen = true;
-    f.referrerPolicy = 'no-referrer';
+    f.referrerPolicy = refPolicy;
     f.title = project;
-    var frame = $('rv-frame'); frame.innerHTML = ''; frame.appendChild(f);
-    dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
-  } else {
-    dl.hidden = true;
+    frame.innerHTML = ''; frame.appendChild(f);
+    return f;
   }
+  if (okYt) {
+    // YouTube (unlisted): plays up to 4K. enablejsapi lets the page read the time for notes.
+    player = mount('https://www.youtube-nocookie.com/embed/' + yt + '?rel=0&playsinline=1&enablejsapi=1&origin=' +
+      encodeURIComponent(location.origin), 'strict-origin');   // YouTube needs the origin; the # part is never sent
+    player.addEventListener('load', function () {
+      player.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'rv' }), 'https://www.youtube-nocookie.com');
+    });
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://www.youtube-nocookie.com' || e.source !== player.contentWindow) return;
+      var d; try { d = JSON.parse(e.data); } catch (err) { return; }
+      if (d && d.info && typeof d.info.currentTime === 'number') { now = d.info.currentTime; $('rv-now').hidden = false; }
+    });
+  } else if (okId) {
+    mount('https://drive.google.com/file/d/' + id + '/preview', 'no-referrer');
+  }
+  if (okId) dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
+  else dl.hidden = true;
+  function seek(s) {
+    if (player) player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [s, true] }), 'https://www.youtube-nocookie.com');
+  }
+  function tc(s) {
+    s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function fillNow() { if (now !== null) $('rv-t').value = tc(now); }
+  $('rv-now').addEventListener('click', fillNow);
+  // starting a note grabs the current time automatically
+  $('rv-n').addEventListener('focus', function () { if (now !== null && !$('rv-t').dataset.manual) fillNow(); });
+  $('rv-t').addEventListener('input', function () { $('rv-t').dataset.manual = '1'; });
 
   // ---- notes (kept in this browser only, per video) ----
   var KEY = 'cfx-review:' + (okId ? id : 'none');
@@ -39,7 +71,8 @@
     var ol = $('rv-list'); ol.innerHTML = '';
     notes.forEach(function (n, i) {
       var li = document.createElement('li');
-      var t = document.createElement('span'); t.className = 'mono accent rv-tc'; t.textContent = n.t;
+      var t = document.createElement(player ? 'button' : 'span'); t.className = 'mono accent rv-tc'; t.textContent = n.t;
+      if (player) { t.type = 'button'; t.title = 'Jump to ' + n.t; t.addEventListener('click', function () { seek(secs(n.t)); }); }
       var p = document.createElement('p'); p.textContent = n.n;
       var x = document.createElement('button'); x.type = 'button'; x.className = 'rv-del'; x.textContent = '✕';
       x.setAttribute('aria-label', 'Delete note at ' + n.t);
@@ -54,7 +87,7 @@
     var t = $('rv-t').value.trim(), n = $('rv-n').value.trim();
     if (!/^\d{1,2}(:[0-5]\d){1,2}$/.test(t) || !n) return;
     notes.push({ t: t, n: n.slice(0, 1000) }); save(notes); render();
-    $('rv-n').value = ''; $('rv-n').focus();
+    $('rv-n').value = ''; delete $('rv-t').dataset.manual; $('rv-n').blur();
   });
   $('rv-who').addEventListener('change', function () { try { localStorage.setItem('cfx-review:name', $('rv-who').value.trim()); } catch (e) {} });
 

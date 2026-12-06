@@ -418,3 +418,10 @@ img { display: block; max-width: 100%; }
 button.btn { background: transparent; cursor: pointer; justify-content: center; }
 .btn.rv-primary { background: var(--accent); color: var(--bg); }
 .btn.rv-primary:hover { filter: brightness(1.1); }
+.rv-time { position: relative; }
+.rv-now { margin-top: 4px; background: none; border: 1px solid var(--line); color: var(--accent); font-size: 11px; padding: 4px 6px; cursor: pointer; }
+.rv-now:hover { border-color: var(--accent); }
+button.rv-tc { background: none; border: 0; padding: 2px 0 0; text-align: left; cursor: pointer; font-size: 13px; }
+button.rv-tc:hover { text-decoration: underline; }
+.rv-time { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.rv-tl { display: flex; flex-direction: column; gap: 4px; }
