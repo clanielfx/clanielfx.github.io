@@ -101,7 +101,6 @@
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
-            <span class="corner tr">SHOT_010</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
@@ -128,7 +127,6 @@
           </div>
         </div>
         <div class="info">
-          <span class="mono accent">SHOT_010</span>
           <h3>Stylised smoke, fire &amp; sparks</h3>
           <p>Step-by-step breakdown for creating stylised smoke, fire and sparks in Houdini.</p>
           <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Pyro sim, VDB meshing, POP sparks, alpha from age</dd></dl>
@@ -148,23 +146,21 @@
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
-            <span class="corner tr">SHOT_020</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
             <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="98"
               data-note="The final shot.">01 FINAL</button>
             <button type="button" class="stage" aria-pressed="false" data-start="98" data-end="166"
-              data-note="The melt in clay render.">02 CLAY MELT</button>
+              data-note="The procedural melt in clay render: noise pushes the points down to the ground.">02 CLAY MELT</button>
             <button type="button" class="stage" aria-pressed="false" data-start="166" data-end="217"
               data-note="The melt with textures and shading.">03 SHADED MELT</button>
           </div>
         </div>
         <div class="info">
-          <span class="mono accent">SHOT_020</span>
           <h3>Environment melt</h3>
-          <p>An underground set melting down around the shot: the final comp, then the melt on its own.</p>
-          <dl class="spec"><dt>SOLVER</dt><dd>Houdini</dd><dt>TASKS</dt><dd>Environment melt, look-dev, lighting &amp; comp</dd></dl>
+          <p>An underground set melting down around the shot. Fully procedural, no simulation: a noise field pushes the points down to the ground.</p>
+          <dl class="spec"><dt>METHOD</dt><dd>Procedural · no sim</dd><dt>TASKS</dt><dd>Noise-driven point deformation, look-dev, lighting &amp; comp</dd></dl>
           <div class="stage-note">
             <span class="mono accent" data-stage-title>01 · FINAL</span>
             <p data-stage-note>The final shot.</p>
@@ -181,7 +177,6 @@
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
-            <span class="corner tr">SHOT_030</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
@@ -198,7 +193,6 @@
           </div>
         </div>
         <div class="info">
-          <span class="mono accent">SHOT_030</span>
           <h3>Floor melt</h3>
           <p>A coin lands on a terrazzo floor and sinks into it as the floor turns liquid.</p>
           <dl class="spec"><dt>SOLVER</dt><dd>FLIP</dd><dt>TASKS</dt><dd>Coin animation, FLIP sim, meshing, UV transfer</dd></dl>
