@@ -374,3 +374,7 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .lg img { transition: none; } }
 /* a wide tile sharing a row with portraits takes the row height instead of its own ratio */
 .lg .lg-fill { aspect-ratio: auto; }
+
+/* About: portrait above the spec list */
+.about-photo { margin: 0 0 20px; border: 1px solid var(--line); background: var(--well); }
+.about-photo img { display: block; width: 100%; height: auto; }
