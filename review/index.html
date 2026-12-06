@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client review — clanielfx</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://drive.google.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#121315">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=21">
+</head>
+<body class="rv">
+<header class="site-header">
+  <div class="wrap">
+    <span class="logo">claniel<span>fx</span></span>
+    <span class="mono mute rv-tag">// CLIENT REVIEW</span>
+  </div>
+</header>
+<main class="wrap rv-main">
+  <div class="rv-head">
+    <div>
+      <span class="mono accent" id="rv-ver">v—</span>
+      <h1 id="rv-title">Review</h1>
+      <p class="mono mute" id="rv-sub">Private preview · please don’t share this link</p>
+    </div>
+    <div class="rv-actions">
+      <a class="btn" id="rv-dl" href="#" rel="noopener noreferrer" target="_blank">Download ↓</a>
+    </div>
+  </div>
+  <div class="rv-grid">
+    <div class="rv-player">
+      <div class="rv-frame" id="rv-frame"><p class="mono mute rv-empty">No video in this link.</p></div>
+      <p class="mono mute rv-hint">Tip: pause, note the time on the player, then add your note on the right.</p>
+    </div>
+    <aside class="rv-notes" aria-label="Notes">
+      <h2 class="mono">// NOTES <span id="rv-count" class="mute"></span></h2>
+      <form id="rv-form" class="rv-form" autocomplete="off">
+        <label class="rv-time"><span class="mono mute">time</span>
+          <input id="rv-t" type="text" inputmode="numeric" placeholder="0:00" pattern="[0-9]{1,2}(:[0-5][0-9]){1,2}" required aria-label="Time in the video (m:ss)">
+        </label>
+        <label class="rv-text"><span class="mono mute">note</span>
+          <textarea id="rv-n" rows="3" maxlength="1000" placeholder="e.g. Can we hold this shot a bit longer?" required aria-label="Note"></textarea>
+        </label>
+        <button class="btn" type="submit">Add note</button>
+      </form>
+      <ol id="rv-list" class="rv-list"></ol>
+      <div class="rv-send">
+        <label class="rv-name"><span class="mono mute">your name</span><input id="rv-who" type="text" maxlength="80" placeholder="Name" aria-label="Your name"></label>
+        <button class="btn rv-primary" id="rv-mail" type="button">Send notes to Trong →</button>
+        <button class="btn" id="rv-copy" type="button">Copy notes</button>
+        <p class="mono mute rv-small">Notes stay on this device until you send them.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+<script src="/review/review.js?v=21"></script>
+</body>
+</html>
