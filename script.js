@@ -6,7 +6,14 @@
   // A video file served directly (e.g. a self-hosted reel): add data-file="media/reel.mp4"
   // to a .video element and it plays in the clanielfx player (with data-youtube as automatic backup).
   function directSrc(el) {
-    return el.getAttribute('data-file') || null;
+    var hd = el.getAttribute('data-file'), m = el.getAttribute('data-file-m');
+    if (!hd) return null;
+    var c = navigator.connection || {};
+    if (m && (matchMedia('(max-width: 760px)').matches || c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''))) {
+      el.setAttribute('data-quality', '720P');
+      return m;
+    }
+    return hd;
   }
 
   function fmt(t) {
