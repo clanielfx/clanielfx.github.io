@@ -4,7 +4,7 @@
 
 (function () {
   // A video file served directly (e.g. a self-hosted reel): add data-file="media/reel.mp4"
-  // to a .video element and it plays in the clanielfx player (with data-youtube as automatic backup).
+  // (and optionally data-file-m="media/reel_m.mp4" for phones) to a .video element and it plays in the clanielfx player.
   function directSrc(el) {
     var hd = el.getAttribute('data-file'), m = el.getAttribute('data-file-m');
     if (!hd) return null;
@@ -31,7 +31,7 @@
   };
 
   // Builds the clanielfx player inside `host` and starts playback.
-  function mountPlayer(host, src, fallback) {
+  function mountPlayer(host, src) {
     host.innerHTML = '';
     host.classList.add('cfx-player');
     host.style.cursor = 'default';
@@ -80,9 +80,7 @@
     v.addEventListener('error', function () {
       host.classList.remove('loading');
       msg.hidden = false;
-      msg.innerHTML = 'Couldn\u2019t load the video.' + (fallback ? ' <button type="button" class="cfx-fb">Play on YouTube instead</button>' : '');
-      var fb = msg.querySelector('.cfx-fb');
-      if (fb) fb.addEventListener('click', function (e) { e.stopPropagation(); host.classList.remove('cfx-player'); host.innerHTML = ''; host.appendChild(iframe(fallback)); });
+      msg.textContent = 'Couldn\u2019t load the video. Please refresh the page.';
     });
     v.addEventListener('click', toggle);
     bPlay.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
@@ -126,9 +124,7 @@
     // unlisted Vimeo videos also need their private key: data-vimeo-h="56a86691b8"
     var vh = el.getAttribute('data-vimeo-h');
     if (v) return 'https://player.vimeo.com/video/' + encodeURIComponent(v) + '?autoplay=1&title=0&byline=0&portrait=0' + (vh ? '&h=' + encodeURIComponent(vh) : '');
-    // data-yt-start / data-yt-end (whole seconds) trim a YouTube video without re-uploading it
-    var ys = parseInt(el.getAttribute('data-yt-start'), 10), ye = parseInt(el.getAttribute('data-yt-end'), 10);
-    if (y) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0' + (ys > 0 ? '&start=' + ys : '') + (ye > 0 ? '&end=' + ye : '');
+    if (y && /^[\w-]{11}$/.test(y)) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0';
     // Google Drive (file shared as 'anyone with the link'): data-gdrive="FILE_ID"
     var g = el.getAttribute('data-gdrive');
     if (g && /^[\w-]+$/.test(g)) return 'https://drive.google.com/file/d/' + g + '/preview';
@@ -184,21 +180,21 @@
     function play() {
       if (el.classList.contains('cfx-player')) return; // already playing
       var direct = directSrc(el);
-      var src = embedUrl(el);
       if (direct) {
         if (el.hasAttribute('data-inline')) {
           el.style.backgroundImage = 'none';
-          mountPlayer(el, direct, src);
+          mountPlayer(el, direct);
         } else {
           var host = document.createElement('div');
           host.className = 'video';
           host.setAttribute('tabindex', '0');
           host.setAttribute('data-quality', el.getAttribute('data-quality') || '');
           openBox(host);
-          mountPlayer(host, direct, src);
+          mountPlayer(host, direct);
         }
         return;
       }
+      var src = embedUrl(el);
       if (!src) return; // placeholder with no video yet
       if (el.hasAttribute('data-inline')) {
         el.innerHTML = '';

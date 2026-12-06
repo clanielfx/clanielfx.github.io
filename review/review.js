@@ -27,10 +27,8 @@
   // so it can only read files that are already shared "anyone with the link".
   var DRIVE_KEY = 'AIzaSyCK07EDolZKZ1_4-HKfXvj1-EsSI09CzzY';
   var dl = $('rv-dl');
-  var yt = q.get('y') || '';
-  var okYt = /^[\w-]{11}$/.test(yt);
   var frame = $('rv-frame');
-  var drv = null;         // the active player (YouTube or the Drive file), when it has clanielfx controls
+  var drv = null;         // the clanielfx player for the Drive file (null if it fell back to Drive's own player)
   var now = null;         // current playback time (seconds)
   function mount(src, refPolicy) {
     var f = document.createElement('iframe');
@@ -43,7 +41,7 @@
     return f;
   }
 
-  // ---- clanielfx controls, shared by both players
+  // ---- clanielfx controls
   function controls(d) {
     frame.classList.add('cfx-player', 'rv-yt');
     frame.tabIndex = 0;
@@ -70,7 +68,6 @@
       var p = d.playing();
       pp.innerHTML = p ? ICON.pause : ICON.play; pp.setAttribute('aria-label', p ? 'Pause' : 'Play');
       frame.classList.toggle('rv-paused', !p);
-      frame.classList.toggle('rv-ended', d.ended());
       if (d.started()) frame.classList.add('rv-started');
       frame.classList.toggle('loading', d.loading());
       if (now !== null) $('rv-now').hidden = false;
@@ -105,44 +102,7 @@
     return d;
   }
 
-  if (okYt) {
-    // YouTube (unlisted) streams the video (up to 4K), with YouTube's own interface hidden.
-    frame.classList.add('loading');
-    var player = mount('https://www.youtube-nocookie.com/embed/' + yt + '?controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3' +
-      '&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin), 'strict-origin');
-    player.tabIndex = -1;
-    var YT = 'https://www.youtube-nocookie.com', ydur = 0, state = -1, ystarted = false;
-    var cmd = function (func, args) { player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), YT); };
-    var yplaying = function () { return state === 1 || state === 3; };
-    drv = controls({
-      toggle: function () { if (yplaying()) cmd('pauseVideo'); else { cmd('playVideo'); ystarted = true; } },
-      playing: yplaying, dur: function () { return ydur; },
-      seekTo: function (s) { cmd('seekTo', [s, true]); },
-      setMuted: function (m) { cmd(m ? 'mute' : 'unMute'); },
-      ended: function () { return state === 0; },
-      loading: function () { return state === 3 || (ystarted && state === -1); },
-      started: function () { return state === 1; }
-    });
-    // our own poster until playback starts, so YouTube's start screen never shows
-    var poster = document.createElement('div'); poster.className = 'rv-poster'; frame.appendChild(poster);
-    var hi = new Image();
-    hi.onload = function () { poster.style.backgroundImage = 'url(' + (hi.naturalWidth > 120 ? hi.src : 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg') + ')'; };
-    hi.src = 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg';
-    player.addEventListener('load', function () {
-      player.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'rv' }), YT);
-      frame.classList.remove('loading');
-    });
-    window.addEventListener('message', function (e) {
-      if (e.origin !== YT || e.source !== player.contentWindow) return;
-      var d; try { d = JSON.parse(e.data); } catch (err) { return; }
-      var i = d && d.info; if (!i) return;
-      if (typeof i.currentTime === 'number') now = i.currentTime;
-      if (typeof i.duration === 'number' && i.duration > 0) ydur = i.duration;
-      if (typeof i.playerState === 'number') state = i.playerState;
-      if (typeof i.muted === 'boolean') drv.showMuted(i.muted);
-      drv.draw();
-    });
-  } else if (okId) {
+  if (okId) {
     // The original file (full quality, up to 4K), streamed straight from Google Drive through the Drive API.
     // This key is public by design: Google only accepts it from claniel.com pages and only for the Drive API,
     // so it can only read files that are already shared "anyone with the link".
@@ -160,7 +120,6 @@
       dur: function () { return isFinite(v.duration) ? v.duration : 0; },
       seekTo: function (s) { v.currentTime = s; },
       setMuted: function (m) { v.muted = m; },
-      ended: function () { return false; },
       loading: function () { return vstarted && waiting; },
       started: function () { return vstarted; }
     });
