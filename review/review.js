@@ -27,8 +27,8 @@
   var yt = q.get('y') || '';
   var okYt = /^[\w-]{11}$/.test(yt);
   var frame = $('rv-frame');
-  var player = null;      // the YouTube iframe, when there is one
-  var now = null;         // current playback time reported by YouTube (seconds)
+  var drv = null;         // the active player (YouTube or the Drive file), when it has clanielfx controls
+  var now = null;         // current playback time (seconds)
   function mount(src, refPolicy) {
     var f = document.createElement('iframe');
     f.src = src;
@@ -36,17 +36,14 @@
     f.allowFullscreen = true;
     f.referrerPolicy = refPolicy;
     f.title = project;
-    frame.innerHTML = ''; frame.appendChild(f);
+    frame.innerHTML = ''; frame.className = 'rv-frame'; frame.appendChild(f);
     return f;
   }
-  if (okYt) {
-    // YouTube (unlisted) streams the video (up to 4K), but its interface is hidden: no YouTube controls,
-    // logo, title or suggestions. The clanielfx controls below drive it through YouTube's player messages.
-    frame.classList.add('cfx-player', 'rv-yt', 'loading');
+
+  // ---- clanielfx controls, shared by both players
+  function controls(d) {
+    frame.classList.add('cfx-player', 'rv-yt');
     frame.tabIndex = 0;
-    player = mount('https://www.youtube-nocookie.com/embed/' + yt + '?controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3' +
-      '&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin), 'strict-origin');  // YouTube needs the origin; the # part is never sent
-    player.tabIndex = -1;
     frame.insertAdjacentHTML('beforeend',
       '<div class="rv-click" aria-hidden="true"></div>' +
       '<div class="cfx-spin" aria-hidden="true"></div>' +
@@ -59,36 +56,75 @@
         '<button type="button" class="cfx-btn rv-mute" aria-label="Mute">' + ICON.vol + '</button>' +
         '<button type="button" class="cfx-btn rv-fs" aria-label="Fullscreen">' + ICON.full + '</button>' +
       '</div>');
-    // our own poster until playback starts, so YouTube's start screen (title, logo, red button) never shows
-    var poster = document.createElement('div'); poster.className = 'rv-poster'; frame.appendChild(poster);
-    (function () {
-      var hi = new Image();
-      hi.onload = function () { poster.style.backgroundImage = 'url(' + (hi.naturalWidth > 120 ? hi.src : 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg') + ')'; };
-      hi.src = 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg';
-    })();
-    var pp = frame.querySelector('.rv-pp'), big = frame.querySelector('.rv-big'), mu = frame.querySelector('.rv-mute');
+    var pp = frame.querySelector('.rv-pp'), mu = frame.querySelector('.rv-mute');
     var seekEl = frame.querySelector('.cfx-seek'), prog = frame.querySelector('.cfx-prog'), timeEl = frame.querySelector('.cfx-time');
-    var dur = 0, state = -1, muted = false, scrubbing = false, hideT, started = false;
-    var YT = 'https://www.youtube-nocookie.com';
-    function cmd(func, args) { player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), YT); }
-    function playing() { return state === 1 || state === 3; }
-    function toggle() { if (playing()) cmd('pauseVideo'); else { cmd('playVideo'); started = true; } }
-    function draw() {
-      var t = now || 0;
+    var scrubbing = false, hideT, muted = false;
+    d.draw = function () {
+      var t = now || 0, dur = d.dur();
       prog.style.width = (dur ? t / dur * 100 : 0) + '%';
       if (!scrubbing && dur) seekEl.value = Math.round(t / dur * 1000);
       timeEl.textContent = tc(t) + ' / ' + tc(dur);
-      var p = playing();
+      var p = d.playing();
       pp.innerHTML = p ? ICON.pause : ICON.play; pp.setAttribute('aria-label', p ? 'Pause' : 'Play');
       frame.classList.toggle('rv-paused', !p);
-      frame.classList.toggle('rv-ended', state === 0);
-      if (state === 1) frame.classList.add('rv-started');
-      frame.classList.toggle('loading', state === 3 || (started && state === -1));
-    }
+      frame.classList.toggle('rv-ended', d.ended());
+      if (d.started()) frame.classList.add('rv-started');
+      frame.classList.toggle('loading', d.loading());
+      if (now !== null) $('rv-now').hidden = false;
+    };
+    d.showMuted = function (m) { muted = m; mu.innerHTML = m ? ICON.mute : ICON.vol; mu.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); };
     function wake() {
       frame.classList.remove('idle'); clearTimeout(hideT);
-      hideT = setTimeout(function () { if (playing()) frame.classList.add('idle'); }, 2500);
+      hideT = setTimeout(function () { if (d.playing()) frame.classList.add('idle'); }, 2500);
     }
+    d.go = function (s) { var dur = d.dur(); now = Math.max(0, dur ? Math.min(dur, s) : s); d.seekTo(now); d.draw(); };
+    frame.querySelector('.rv-click').addEventListener('click', d.toggle);
+    frame.querySelector('.rv-big').addEventListener('click', d.toggle);
+    pp.addEventListener('click', d.toggle);
+    mu.addEventListener('click', function () { d.setMuted(!muted); d.showMuted(!muted); });
+    frame.querySelector('.rv-fs').addEventListener('click', function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (frame.requestFullscreen) frame.requestFullscreen();
+      else if (d.video && d.video.webkitEnterFullscreen) d.video.webkitEnterFullscreen();   // iPhone
+    });
+    seekEl.addEventListener('input', function () { scrubbing = true; var dur = d.dur(); if (dur) d.go(seekEl.value / 1000 * dur); });
+    seekEl.addEventListener('change', function () { scrubbing = false; });
+    frame.addEventListener('mousemove', wake);
+    frame.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === ' ' || k === 'k') { e.preventDefault(); d.toggle(); }
+      else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); d.go((now || 0) + (k === 'ArrowRight' ? 5 : -5)); }
+      else if (k === 'm') mu.click();
+      else if (k === 'f') frame.querySelector('.rv-fs').click();
+      wake();
+    });
+    d.draw();
+    return d;
+  }
+
+  if (okYt) {
+    // YouTube (unlisted) streams the video (up to 4K), with YouTube's own interface hidden.
+    frame.classList.add('loading');
+    var player = mount('https://www.youtube-nocookie.com/embed/' + yt + '?controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3' +
+      '&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin), 'strict-origin');
+    player.tabIndex = -1;
+    var YT = 'https://www.youtube-nocookie.com', ydur = 0, state = -1, ystarted = false;
+    var cmd = function (func, args) { player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), YT); };
+    var yplaying = function () { return state === 1 || state === 3; };
+    drv = controls({
+      toggle: function () { if (yplaying()) cmd('pauseVideo'); else { cmd('playVideo'); ystarted = true; } },
+      playing: yplaying, dur: function () { return ydur; },
+      seekTo: function (s) { cmd('seekTo', [s, true]); },
+      setMuted: function (m) { cmd(m ? 'mute' : 'unMute'); },
+      ended: function () { return state === 0; },
+      loading: function () { return state === 3 || (ystarted && state === -1); },
+      started: function () { return state === 1; }
+    });
+    // our own poster until playback starts, so YouTube's start screen never shows
+    var poster = document.createElement('div'); poster.className = 'rv-poster'; frame.appendChild(poster);
+    var hi = new Image();
+    hi.onload = function () { poster.style.backgroundImage = 'url(' + (hi.naturalWidth > 120 ? hi.src : 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg') + ')'; };
+    hi.src = 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg';
     player.addEventListener('load', function () {
       player.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'rv' }), YT);
       frame.classList.remove('loading');
@@ -97,39 +133,49 @@
       if (e.origin !== YT || e.source !== player.contentWindow) return;
       var d; try { d = JSON.parse(e.data); } catch (err) { return; }
       var i = d && d.info; if (!i) return;
-      if (typeof i.currentTime === 'number') { now = i.currentTime; $('rv-now').hidden = false; }
-      if (typeof i.duration === 'number' && i.duration > 0) dur = i.duration;
+      if (typeof i.currentTime === 'number') now = i.currentTime;
+      if (typeof i.duration === 'number' && i.duration > 0) ydur = i.duration;
       if (typeof i.playerState === 'number') state = i.playerState;
-      if (typeof i.muted === 'boolean') { muted = i.muted; mu.innerHTML = muted ? ICON.mute : ICON.vol; }
-      draw();
+      if (typeof i.muted === 'boolean') drv.showMuted(i.muted);
+      drv.draw();
     });
-    frame.querySelector('.rv-click').addEventListener('click', toggle);
-    big.addEventListener('click', toggle);
-    pp.addEventListener('click', toggle);
-    mu.addEventListener('click', function () { cmd(muted ? 'unMute' : 'mute'); muted = !muted; mu.innerHTML = muted ? ICON.mute : ICON.vol; });
-    frame.querySelector('.rv-fs').addEventListener('click', function () {
-      if (document.fullscreenElement) document.exitFullscreen(); else if (frame.requestFullscreen) frame.requestFullscreen();
-    });
-    seekEl.addEventListener('input', function () { scrubbing = true; if (dur) { now = seekEl.value / 1000 * dur; cmd('seekTo', [now, true]); draw(); } });
-    seekEl.addEventListener('change', function () { scrubbing = false; });
-    frame.addEventListener('mousemove', wake);
-    frame.addEventListener('keydown', function (e) {
-      var k = e.key;
-      if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); }
-      else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); now = Math.max(0, Math.min(dur, (now || 0) + (k === 'ArrowRight' ? 5 : -5))); cmd('seekTo', [now, true]); draw(); }
-      else if (k === 'm') mu.click();
-      else if (k === 'f') frame.querySelector('.rv-fs').click();
-      wake();
-    });
-    draw();
   } else if (okId) {
-    mount('https://drive.google.com/file/d/' + id + '/preview', 'no-referrer');
+    // The original file (full quality, up to 4K), streamed straight from Google Drive through the Drive API.
+    // This key is public by design: Google only accepts it from claniel.com pages and only for the Drive API,
+    // so it can only read files that are already shared "anyone with the link".
+    // If Drive refuses (e.g. too many plays in a day), the page falls back to Drive's own player.
+    var KEY = 'AIzaSyCK07EDolZKZ1_4-HKfXvj1-EsSI09CzzY';
+    var v = document.createElement('video');
+    v.playsInline = true; v.preload = 'metadata';
+    v.poster = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1920';
+    v.src = 'https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&key=' + KEY;
+    frame.innerHTML = ''; frame.appendChild(v);
+    var waiting = false, vstarted = false;
+    drv = controls({
+      video: v,
+      toggle: function () { if (v.paused || v.ended) { vstarted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause(); },
+      playing: function () { return !v.paused && !v.ended; },
+      dur: function () { return isFinite(v.duration) ? v.duration : 0; },
+      seekTo: function (s) { v.currentTime = s; },
+      setMuted: function (m) { v.muted = m; },
+      ended: function () { return false; },
+      loading: function () { return vstarted && waiting; },
+      started: function () { return vstarted; }
+    });
+    ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(function (ev) { v.addEventListener(ev, function () { drv && drv.draw(); }); });
+    v.addEventListener('timeupdate', function () { now = v.currentTime; drv && drv.draw(); });
+    v.addEventListener('waiting', function () { waiting = true; drv && drv.draw(); });
+    ['playing', 'canplay', 'seeked'].forEach(function (ev) { v.addEventListener(ev, function () { waiting = false; drv && drv.draw(); }); });
+    v.addEventListener('error', function () {
+      if (vstarted && now) return;           // a hiccup mid-play: keep the player
+      drv = null; now = null; $('rv-now').hidden = true;
+      mount('https://drive.google.com/file/d/' + id + '/preview', 'no-referrer');
+      render();
+    });
   }
   if (okId) dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
   else dl.hidden = true;
-  function seek(s) {
-    if (player) player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [s, true] }), 'https://www.youtube-nocookie.com');
-  }
+  function seek(s) { if (drv) drv.go(s); }
   function fillNow() { if (now !== null) $('rv-t').value = tc(now); }
   $('rv-now').addEventListener('click', fillNow);
   // starting a note grabs the current time automatically
@@ -149,8 +195,8 @@
     var ol = $('rv-list'); ol.innerHTML = '';
     notes.forEach(function (n, i) {
       var li = document.createElement('li');
-      var t = document.createElement(player ? 'button' : 'span'); t.className = 'mono accent rv-tc'; t.textContent = n.t;
-      if (player) { t.type = 'button'; t.title = 'Jump to ' + n.t; t.addEventListener('click', function () { seek(secs(n.t)); }); }
+      var t = document.createElement(drv ? 'button' : 'span'); t.className = 'mono accent rv-tc'; t.textContent = n.t;
+      if (drv) { t.type = 'button'; t.title = 'Jump to ' + n.t; t.addEventListener('click', function () { seek(secs(n.t)); }); }
       var p = document.createElement('p'); p.textContent = n.n;
       var x = document.createElement('button'); x.type = 'button'; x.className = 'rv-del'; x.textContent = '✕';
       x.setAttribute('aria-label', 'Delete note at ' + n.t);
