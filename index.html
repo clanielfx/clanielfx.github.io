@@ -202,6 +202,35 @@
           </div>
         </div>
       </article>
+
+      <!-- BREAKDOWN 040  (to add a new shot breakdown, copy this whole <article> block)
+           data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
+           move it before cancelling Squarespace.
+           Each stage button = one cut of that video: data-start / data-end are FRAME numbers (end = first frame of the next cut), at data-fps; the cut loops while selected.
+           Rename a stage by editing the button text; data-note is the text shown under the info table. -->
+      <article class="breakdown" data-breakdown data-src="media/fx_stylised_fire.mp4" data-poster="media/fx_stylised_fire.jpg" data-fps="24">
+        <div class="bd-media">
+          <div class="viewer">
+            <span class="corner tl" data-stage-label>01 · STYLISED</span>
+            <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
+          </div>
+          <div class="playbar" role="group" aria-label="Breakdown stages">
+            <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="105"
+              data-note="Stylised look: fuse sparks, sparks, fire and smoke.">01 STYLISED</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="105" data-end="210"
+              data-note="The photoreal pyro and POP sims underneath.">02 PHOTOREAL PYRO</button>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Stylised fire, sparks &amp; smoke</h3>
+          <p>The elements for a second stylised shot: fuse sparks, sparks, fire and smoke, shown as the stylised look next to the photoreal pyro they were built from.</p>
+          <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Fuse sparks, sparks, fire &amp; smoke; photoreal sims re-shaded to a stylised look</dd></dl>
+          <div class="stage-note">
+            <span class="mono accent" data-stage-title>01 · STYLISED</span>
+            <p data-stage-note>Stylised look: fuse sparks, sparks, fire and smoke.</p>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 </main>
