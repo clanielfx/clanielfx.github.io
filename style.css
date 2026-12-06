@@ -411,9 +411,10 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-yt.rv-started 
 /* About: profile, photo, technical, experience. Computer: tables on the left, photo on the right.
    Phone: one column in page order (profile, photo, technical, experience), then the bio. */
-.about-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 48px; row-gap: 28px; align-items: start; padding-bottom: 64px; }
+.about-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 48px; row-gap: 28px; align-items: start; padding-bottom: 64px; }
 .about-top .about-block { grid-column: 1; display: flex; flex-direction: column; gap: 12px; }
-.about-top .about-photo { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+.about-top .about-photo { grid-column: 2; grid-row: 1 / span 3; margin: 0; position: sticky; top: 88px; aspect-ratio: 1; overflow: hidden; }
+.about-top .about-photo img { width: 100%; height: 100%; object-fit: cover; }
 .about-top .spec { grid-template-columns: 130px minmax(0, 1fr); }
 .about-top .spec-label { margin: 0; font-size: 12px; letter-spacing: 0.08em; }
 .spec.exp dd { display: flex; flex-direction: column; gap: 4px; }
@@ -423,6 +424,7 @@ button.rv-tc:hover { text-decoration: underline; }
 @media (max-width: 900px) {
   .about-top { grid-template-columns: 1fr; row-gap: 32px; }
   .about-top .about-block, .about-top .about-photo { grid-column: 1; grid-row: auto; }
+  .about-top .about-photo { position: static; width: 180px; }
 }
 @media (max-width: 640px) { .about-top .spec { grid-template-columns: 104px minmax(0, 1fr); } }
 
