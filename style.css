@@ -30,7 +30,13 @@ body {
 }
 main { flex: 1; }
 
-/* Background: plain --bg for now (grid + scanline removed). */
+/* Background: faint Houdini node networks (media/nodes.svg, made by mknodes.py), fixed behind the page */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url(media/nodes.svg) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+          mask-image: linear-gradient(#000 55%, transparent);
+}
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--accent); }
 img { display: block; max-width: 100%; }
@@ -203,7 +209,8 @@ img { display: block; max-width: 100%; }
 .card[hidden] { display: none; }
 
 /* ---------- Credits ---------- */
-.credits { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.credits { list-style: none; margin: 0; padding: 8px 24px; background: var(--panel); border: 1px solid var(--line); }
+.credit:last-child { border-bottom: 0; }
 .credit {
   display: grid; grid-template-columns: 48px minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 70px 110px;
   gap: 16px; align-items: center; padding: 18px 12px;
@@ -272,6 +279,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 640px) {
   .wrap { padding-left: 20px; padding-right: 20px; }
   .breakdown { padding: 16px; }
+  .credits { padding: 4px 16px; }
   .nav a { padding: 8px 10px; }
   .playbar { flex-wrap: wrap; }
   .credit { grid-template-columns: 32px minmax(0, 1fr) auto; row-gap: 4px; }
