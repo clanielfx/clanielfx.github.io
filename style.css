@@ -432,3 +432,17 @@ button.rv-tc:hover { text-decoration: underline; }
 /* crop YouTube's title strip (top) and logo (bottom): the player is taller than the frame, the 16:9 video
    sits centred in it, and the extra bands holding YouTube's overlays are cut off by overflow:hidden */
 .rv-yt iframe { top: -90px; bottom: auto; height: calc(100% + 180px); }
+
+/* About: profile + experience tables on top, photo beside them, bio underneath */
+.about-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 48px; align-items: start; padding-bottom: 64px; }
+.about-tables { display: flex; flex-direction: column; gap: 12px; }
+.about-tables .spec { grid-template-columns: 130px minmax(0, 1fr); }
+.about-tables .spec-label { margin: 12px 0 0; font-size: 12px; letter-spacing: 0.08em; }
+.about-tables .spec-label:first-child { margin-top: 0; }
+.spec.exp dd { display: flex; flex-direction: column; gap: 4px; }
+.spec.exp dd b { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--text); }
+.spec.exp dd span { color: var(--soft); }
+.about-top .about-photo { margin: 0; }
+.about .bio { max-width: 820px; }
+@media (max-width: 900px) { .about-top { grid-template-columns: 1fr; gap: 32px; } .about-top .about-photo { max-width: 480px; } }
+@media (max-width: 640px) { .about-tables .spec { grid-template-columns: 104px minmax(0, 1fr); } }
