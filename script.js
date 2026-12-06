@@ -266,7 +266,12 @@
     body.appendChild(back); body.appendChild(front);
     back.style.visibility = 'hidden';
     var ready = false, want = null, blobs = {};
-    function clipOf(btn) { return btn.getAttribute('data-clip') || src; }
+    // Size: phones (or data-saver / slow connections) get the 720p clips, everything else 1080p.
+    var conn = navigator.connection || {};
+    var small = window.matchMedia('(max-width: 760px)').matches || conn.saveData ||
+                /(^|-)(2g|3g)$/.test(conn.effectiveType || '');
+    var tier = small ? '_m' : '_hd';
+    function clipOf(btn) { return (btn.getAttribute('data-clip') || src).replace(/\.mp4$/, tier + '.mp4'); }
     function urlFor(c) { return blobs[c] || c; }
     // load every stage clip of this breakdown into memory (one after another) once it's on screen
     function preloadAll(first) {
