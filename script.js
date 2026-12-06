@@ -226,7 +226,7 @@
   });
 
   // Photo lightbox
-  document.querySelectorAll('.gallery a[href]').forEach(function (a) {
+  document.querySelectorAll('.gallery a[href], .job a[href], .ed-grid a[href]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (!/\.(jpe?g|png|webp|avif)(\?|$)/i.test(a.getAttribute('href'))) return;
       e.preventDefault();
