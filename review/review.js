@@ -192,7 +192,7 @@
       if (!A) {                                    // leave Drive's player for the synced 4K players
         A = mountFile(function () {
           stop();
-          tip.hidden = false; tip.textContent = 'Compare couldn’t load from Google Drive right now. Please try again in a little while.';
+          tip.hidden = false; tip.textContent = 'Compare couldn’t load from Google Drive right now (Drive limits streaming when a file is played a lot). Please try again a bit later.';
         });
         A.classList.add('rv-a'); B = null;
         frame.appendChild(labA); frame.appendChild(labB); frame.appendChild(wipe);
@@ -203,6 +203,11 @@
         B = document.createElement('video'); B.className = 'rv-b'; B.muted = true; B.playsInline = true; B.preload = 'auto';
         A.insertAdjacentElement('afterend', B);
         ['loadedmetadata', 'canplay', 'seeked'].forEach(function (ev) { B.addEventListener(ev, tick); });
+        B.addEventListener('error', function () {
+          if (!pick || !B.getAttribute('src')) return;
+          var v = pick.ver; stop();
+          tip.hidden = false; tip.textContent = v + ' couldn’t load from Google Drive right now (Drive limits streaming when a file is played a lot). Please try comparing again a bit later.';
+        });
       }
       B.src = 'https://www.googleapis.com/drive/v3/files/' + p.id + '?alt=media&key=' + DRIVE_KEY;
       labB.textContent = 'B · ' + p.ver;
