@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header class="site-header">
@@ -95,34 +95,34 @@
       <!-- BREAKDOWN 010  (to add a new shot breakdown, copy this whole <article> block)
            data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
            move it before cancelling Squarespace.
-           Each stage button = one cut of that video: data-start / data-end are FRAME numbers (end = first frame of the next cut), at data-fps; the cut loops while selected.
+           Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/fx_stylised_smoke.mp4" data-poster="media/fx_stylised_smoke.jpg" data-fps="24">
+      <article class="breakdown" data-breakdown data-src="media/bd_010_01.mp4" data-poster="media/fx_stylised_smoke.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="60"
+            <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_010_01.mp4"
               data-note="The final shot.">01 FINAL</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="60" data-end="121"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_02.mp4"
               data-note="Pyro simulation.">02 PYRO SIM</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="121" data-end="182"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_03.mp4"
               data-note="Converting the fog volume to VDB.">03 FOG → VDB</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="182" data-end="243"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_04.mp4"
               data-note="Meshing the VDB for the stylised look.">04 VDB → MESH</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="243" data-end="303"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_05.mp4"
               data-note="Sparks: POPs advected by the pyro velocity.">05 POP ADVECT</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="303" data-end="363"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_06.mp4"
               data-note="The age attribute drives alpha.">06 AGE → ALPHA</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="363" data-end="423"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_07.mp4"
               data-note="FX on 2s (12 fps) for the animated look.">07 ON 2S</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="423" data-end="483"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_08.mp4"
               data-note="Dot-product cel shading.">08 CEL SHADING</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="483" data-end="543"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_09.mp4"
               data-note="Custom alpha AOV.">09 ALPHA AOV</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="543" data-end="603"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_10.mp4"
               data-note="FX beauty comp.">10 BEAUTY COMP</button>
           </div>
         </div>
@@ -140,20 +140,20 @@
       <!-- BREAKDOWN 020  (to add a new shot breakdown, copy this whole <article> block)
            data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
            move it before cancelling Squarespace.
-           Each stage button = one cut of that video: data-start / data-end are FRAME numbers (end = first frame of the next cut), at data-fps; the cut loops while selected.
+           Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/fx_env_melting.mp4" data-poster="media/fx_env_melting.jpg" data-fps="25">
+      <article class="breakdown" data-breakdown data-src="media/bd_020_01.mp4" data-poster="media/fx_env_melting.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="98"
+            <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_020_01.mp4"
               data-note="The final shot.">01 FINAL</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="98" data-end="166"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_020_02.mp4"
               data-note="The procedural melt in clay render: noise pushes the points down to the ground.">02 CLAY MELT</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="166" data-end="217"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_020_03.mp4"
               data-note="The melt with textures and shading.">03 SHADED MELT</button>
           </div>
         </div>
@@ -171,24 +171,24 @@
       <!-- BREAKDOWN 030  (to add a new shot breakdown, copy this whole <article> block)
            data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
            move it before cancelling Squarespace.
-           Each stage button = one cut of that video: data-start / data-end are FRAME numbers (end = first frame of the next cut), at data-fps; the cut loops while selected.
+           Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/fx_floor_melt.mp4" data-poster="media/fx_floor_melt.jpg" data-fps="24">
+      <article class="breakdown" data-breakdown data-src="media/bd_030_01.mp4" data-poster="media/fx_floor_melt.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="52"
+            <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_030_01.mp4"
               data-note="The final shot.">01 FINAL</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="52" data-end="127"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_02.mp4"
               data-note="Coin animation and look blocking.">02 BLOCKING</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="127" data-end="187"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_03.mp4"
               data-note="FLIP simulation of the floor.">03 FLIP SIM</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="187" data-end="247"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_04.mp4"
               data-note="Meshing the FLIP particles.">04 FLIP → MESH</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="247" data-end="307"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_05.mp4"
               data-note="Transferring UVs so the floor texture follows the liquid.">05 UV TRANSFER</button>
           </div>
         </div>
@@ -206,20 +206,20 @@
       <!-- BREAKDOWN 040  (to add a new shot breakdown, copy this whole <article> block)
            data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
            move it before cancelling Squarespace.
-           Each stage button = one cut of that video: data-start / data-end are FRAME numbers (end = first frame of the next cut), at data-fps; the cut loops while selected.
+           Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/fx_stylised_fire.mp4" data-poster="media/fx_stylised_fire.jpg" data-fps="24">
+      <article class="breakdown" data-breakdown data-src="media/bd_040_01.mp4" data-poster="media/fx_stylised_fire.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL SHOT</span>
             <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
           </div>
           <div class="playbar" role="group" aria-label="Breakdown stages">
-            <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="52"
+            <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_040_01.mp4"
               data-note="The final shot.">01 FINAL SHOT</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="52" data-end="157"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_040_02.mp4"
               data-note="All the stylised elements: fuse sparks, sparks, fire and smoke.">02 STYLISED ELEMENTS</button>
-            <button type="button" class="stage" aria-pressed="false" data-start="157" data-end="262"
+            <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_040_03.mp4"
               data-note="The raw pyro and POP simulations each stylised element was built from.">03 SIM ELEMENTS</button>
           </div>
         </div>
@@ -246,6 +246,6 @@
     </nav>
   </div>
 </footer>
-<script src="script.js?v=15"></script>
+<script src="script.js?v=16"></script>
 </body>
 </html>

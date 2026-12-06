@@ -242,7 +242,7 @@
     });
   });
 
-  // Breakdown playbars: one video per breakdown; each stage button is a cut (data-start / data-end, in seconds)
+  // Breakdown playbars: each stage button plays its own frame-exact clip (data-clip) on loop
   document.querySelectorAll('[data-breakdown]').forEach(function (bd) {
     var body = bd.querySelector('.viewer-body');
     var label = bd.querySelector('[data-stage-label]');
@@ -252,72 +252,44 @@
     var src = bd.getAttribute('data-src');
     if (!src) return;
     var v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.loop = true;
     var poster = bd.getAttribute('data-poster'); if (poster) v.poster = poster;
     body.innerHTML = ''; body.appendChild(v);
-    // Cuts are frame numbers: data-start = first frame, data-end = first frame of the NEXT cut.
-    var fps = parseFloat(bd.getAttribute('data-fps')) || 24, f = 1 / fps;
-    var cut = { a: 0, b: Infinity }, ready = false;
-    // seek to the middle of the first frame so the decoder never lands on the previous cut's last frame
-    function toStart() { v.currentTime = cut.a + f * 0.5; }
-    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
-      // frame-exact: checked on every presented frame; jump back as soon as the cut's LAST frame is on screen
-      var onFrame = function (now, meta) {
-        if (meta.mediaTime >= cut.b - f * 1.5 && !v.seeking) toStart();
-        v.requestVideoFrameCallback(onFrame);
-      };
-      v.requestVideoFrameCallback(onFrame);
-    } else {
-      // older browsers: timeupdate only fires ~4x a second, so loop a little early to never show the next cut
-      v.addEventListener('timeupdate', function () { if (v.currentTime >= cut.b - 0.3) toStart(); });
+    var ready = false;
+    // Every stage is its own short clip, cut frame-exact, so looping never shows a frame of the next stage.
+    function clipOf(btn) { return btn.getAttribute('data-clip') || src; }
+    function go(btn) {
+      if (!ready) return;
+      var c = clipOf(btn);
+      if (v.getAttribute('src') !== c) { v.src = c; }
+      else { v.currentTime = 0; }
+      v.play().catch(function () {});
     }
-    v.addEventListener('ended', function () { toStart(); v.play().catch(function () {}); });
-    function go() { if (!ready) return; toStart(); v.play().catch(function () {}); }
     function show(btn, i) {
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       var name = btn.getAttribute('data-label') || btn.textContent.trim().replace(/^\d+\s*/, '');
       var tag = String(i + 1).padStart(2, '0') + ' · ' + name;
       label.textContent = tag; title.textContent = tag;
       note.textContent = btn.getAttribute('data-note') || '';
-      cut = { a: (parseFloat(btn.getAttribute('data-start')) || 0) / fps, b: (parseFloat(btn.getAttribute('data-end')) || Infinity) / fps };
-      go();
+      go(btn);
     }
-    btns.forEach(function (b, i) { b.addEventListener('click', function () { show(b, i); }); });
-    // data-thumbs: grab a real frame from each cut and use it as that stage button's thumbnail
-    function grabThumbs() {
-      if (!bd.hasAttribute('data-thumbs')) return;
-      var g = document.createElement('video');
-      g.muted = true; g.playsInline = true; g.crossOrigin = 'anonymous'; g.preload = 'auto';
-      var c = document.createElement('canvas'); c.width = 320; c.height = 180;
-      var ctx = c.getContext('2d'); var i = 0;
-      function next() {
-        if (i >= btns.length) { if (g._hls) g._hls.destroy(); g.removeAttribute('src'); return; }
-        var b = btns[i];
-        var t = ((parseFloat(b.getAttribute('data-start')) || 0) + 10) / fps;
-        g.addEventListener('seeked', function once() {
-          g.removeEventListener('seeked', once);
-          try { ctx.drawImage(g, 0, 0, c.width, c.height); b.style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', 0.7) + ')'; } catch (e) {}
-          i++; next();
-        });
-        g.currentTime = t;
-      }
-      var begin = function () { next(); };
-      if (/\.m3u8(\?|$)/i.test(src)) playHls(g, src, function () { g.addEventListener('loadeddata', begin, { once: true }); if (g.readyState >= 2) begin(); });
-      else { g.src = src; g.addEventListener('loadeddata', begin, { once: true }); }
-    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { show(b, i); });
+      // warm the cache when the pointer reaches a button, so the switch is near-instant
+      b.addEventListener('pointerenter', function () {
+        if (b._warm || !ready) return; b._warm = true;
+        try { fetch(clipOf(b), { priority: 'low' }).catch(function () {}); } catch (e) {}
+      });
+    });
+    v.addEventListener('playing', function () { v.removeAttribute('poster'); }, { once: true });
     function start() {
       ready = true;
-      setTimeout(grabThumbs, 600);
       var cur = bd.querySelector('.stage[aria-pressed="true"]') || btns[0];
       show(cur, Array.prototype.indexOf.call(btns, cur));
     }
     // only start loading when the breakdown scrolls near the screen
     var io = new IntersectionObserver(function (es) {
-      if (es.some(function (e) { return e.isIntersecting; })) {
-        io.disconnect();
-        if (/\.m3u8(\?|$)/i.test(src)) playHls(v, src, start);
-        else { v.src = src; v.addEventListener('loadedmetadata', start, { once: true }); }
-      }
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
     }, { rootMargin: '300px' });
     io.observe(bd);
   });
