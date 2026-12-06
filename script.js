@@ -251,19 +251,58 @@
     var btns = bd.querySelectorAll('.stage');
     var src = bd.getAttribute('data-src');
     if (!src) return;
-    var v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.loop = true;
-    var poster = bd.getAttribute('data-poster'); if (poster) v.poster = poster;
-    body.innerHTML = ''; body.appendChild(v);
-    var ready = false;
-    // Every stage is its own short clip, cut frame-exact, so looping never shows a frame of the next stage.
+    // Two stacked <video>s: the next stage loads in the hidden one and only swaps in once its first
+    // frame is ready, so switching never shows black. Every stage is its own frame-exact clip, so the
+    // loop can't show a frame of the next stage.
+    function mk() {
+      var el = document.createElement('video');
+      el.muted = true; el.playsInline = true; el.preload = 'auto'; el.loop = true;
+      el.setAttribute('aria-hidden', 'true');
+      return el;
+    }
+    var front = mk(), back = mk();
+    var poster = bd.getAttribute('data-poster'); if (poster) front.poster = poster;
+    body.innerHTML = '';
+    body.appendChild(back); body.appendChild(front);
+    back.style.visibility = 'hidden';
+    var ready = false, want = null, blobs = {};
     function clipOf(btn) { return btn.getAttribute('data-clip') || src; }
-    function go(btn) {
-      if (!ready) return;
-      var c = clipOf(btn);
-      if (v.getAttribute('src') !== c) { v.src = c; }
-      else { v.currentTime = 0; }
-      v.play().catch(function () {});
+    function urlFor(c) { return blobs[c] || c; }
+    // load every stage clip of this breakdown into memory (one after another) once it's on screen
+    function preloadAll(first) {
+      var list = [first].concat(Array.prototype.map.call(btns, clipOf).filter(function (c) { return c !== first; }));
+      (function next(i) {
+        if (i >= list.length) return;
+        var c = list[i];
+        if (blobs[c]) return next(i + 1);
+        fetch(c).then(function (r) { return r.ok ? r.blob() : null; })
+          .then(function (b) { if (b) blobs[c] = URL.createObjectURL(b); next(i + 1); })
+          .catch(function () { next(i + 1); });
+      })(0);
+    }
+    function swapTo(c) {
+      want = c;
+      var u = urlFor(c);
+      if (front.dataset.clip === c) { front.currentTime = 0; front.play().catch(function () {}); return; }
+      back.pause();
+      back.dataset.clip = c;
+      back.src = u;
+      var done = false;
+      function reveal() {
+        if (done || want !== c) return; done = true;
+        back.style.visibility = 'visible'; front.style.visibility = 'hidden';
+        front.pause();
+        var t = front; front = back; back = t;
+        body.appendChild(front);  // keep the live one on top
+        front.removeAttribute('poster');
+      }
+      back.addEventListener('loadeddata', function () {
+        back.currentTime = 0;
+        var p = back.play();
+        if ('requestVideoFrameCallback' in back) back.requestVideoFrameCallback(reveal); else reveal();
+        if (p && p.catch) p.catch(reveal);
+      }, { once: true });
+      back.load();
     }
     function show(btn, i) {
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
@@ -271,26 +310,19 @@
       var tag = String(i + 1).padStart(2, '0') + ' · ' + name;
       label.textContent = tag; title.textContent = tag;
       note.textContent = btn.getAttribute('data-note') || '';
-      go(btn);
+      if (ready) swapTo(clipOf(btn));
     }
-    btns.forEach(function (b, i) {
-      b.addEventListener('click', function () { show(b, i); });
-      // warm the cache when the pointer reaches a button, so the switch is near-instant
-      b.addEventListener('pointerenter', function () {
-        if (b._warm || !ready) return; b._warm = true;
-        try { fetch(clipOf(b), { priority: 'low' }).catch(function () {}); } catch (e) {}
-      });
-    });
-    v.addEventListener('playing', function () { v.removeAttribute('poster'); }, { once: true });
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { show(b, i); }); });
     function start() {
       ready = true;
       var cur = bd.querySelector('.stage[aria-pressed="true"]') || btns[0];
       show(cur, Array.prototype.indexOf.call(btns, cur));
+      preloadAll(clipOf(cur));
     }
     // only start loading when the breakdown scrolls near the screen
     var io = new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
-    }, { rootMargin: '300px' });
+    }, { rootMargin: '400px' });
     io.observe(bd);
   });
 

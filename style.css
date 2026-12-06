@@ -378,3 +378,6 @@ img { display: block; max-width: 100%; }
 /* About: portrait above the spec list */
 .about-photo { margin: 0 0 20px; border: 1px solid var(--line); background: var(--well); }
 .about-photo img { display: block; width: 100%; height: auto; }
+
+/* breakdown viewer: the two stacked clip players fill the frame */
+.viewer-body video { position: absolute; inset: 0; }
