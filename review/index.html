@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=37">
+<link rel="stylesheet" href="/style.css?v=38">
 </head>
 <body class="rv">
 <header class="site-header">
@@ -38,6 +38,19 @@
     <div class="rv-player">
       <div class="rv-frame" id="rv-frame"><p class="mono mute rv-empty">No video in this link.</p></div>
       <p class="mono mute rv-hint">Tip: pause where you want to comment, then add a note.</p>
+      <section class="rv-vers" id="rv-vers" aria-label="Versions" hidden>
+        <h2 class="mono">// VERSIONS</h2>
+        <div class="rv-vlist" id="rv-vlist"></div>
+        <div class="rv-cmp" id="rv-cmp" hidden>
+          <div class="rv-modes" role="group" aria-label="Compare mode">
+            <button type="button" class="mono" data-mode="wipe" aria-pressed="true">wipe</button>
+            <button type="button" class="mono" data-mode="side" aria-pressed="false">side by side</button>
+            <button type="button" class="mono" data-mode="flip" aria-pressed="false">flip A / B</button>
+          </div>
+          <button type="button" class="mono rv-exit" id="rv-exit">✕ stop comparing</button>
+        </div>
+        <p class="mono mute rv-small" id="rv-cmp-tip" hidden>Drag the line to wipe between versions. Both play in sync; keys: X flips A / B.</p>
+      </section>
     </div>
     <aside class="rv-notes" aria-label="Notes">
       <h2 class="mono">// NOTES <span id="rv-count" class="mute"></span></h2>
@@ -61,6 +74,6 @@
     </aside>
   </div>
 </main>
-<script src="/review/review.js?v=37"></script>
+<script src="/review/review.js?v=38"></script>
 </body>
 </html>

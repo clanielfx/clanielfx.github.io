@@ -449,3 +449,28 @@ button.rv-tc:hover { text-decoration: underline; }
   .about-top .about-block, .about-top .about-photo { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 640px) { .about-top .spec { grid-template-columns: 104px minmax(0, 1fr); } }
+
+/* Review: versions + compare (A = this version, B = the one picked from the list) */
+.rv-vers { margin-top: 18px; padding: 16px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.rv-vers h2 { margin: 0; font-size: 13px; letter-spacing: .08em; color: var(--soft); }
+.rv-vlist { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-vlist button, .rv-modes button, .rv-exit { font-size: 12px; padding: 8px 12px; background: var(--raised); border: 1px solid var(--edge); color: var(--soft); cursor: pointer; }
+.rv-vlist button:hover, .rv-modes button:hover, .rv-exit:hover { color: var(--text); border-color: var(--mute); }
+.rv-vlist button[aria-pressed="true"], .rv-modes button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.rv-vlist .rv-cur { cursor: default; color: var(--text); border-style: dashed; }
+.rv-cmp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.rv-cmp[hidden] { display: none; }
+.rv-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-frame .rv-b, .rv-frame .rv-lab, .rv-frame .rv-wipe { display: none; }
+.rv-frame.cmp .rv-b { display: block; }
+.rv-frame.cmp .rv-lab { display: block; position: absolute; top: 12px; z-index: 2; padding: 4px 8px; background: rgba(12,13,14,.75); font-family: var(--mono); font-size: 12px; color: var(--text); pointer-events: none; }
+.rv-lab.a { left: 12px; } .rv-lab.b { right: 12px; color: var(--accent); }
+.rv-frame.cmp-side { aspect-ratio: 32 / 9; }
+.rv-frame.cmp-side video.rv-a { right: auto; width: 50%; }
+.rv-frame.cmp-side video.rv-b { left: 50%; width: 50%; }
+.rv-frame.cmp-wipe video.rv-b { clip-path: inset(0 0 0 var(--wipe, 50%)); }
+.rv-frame.cmp-wipe .rv-wipe { display: block; position: absolute; top: 0; bottom: 0; left: var(--wipe, 50%); width: 28px; margin-left: -14px; z-index: 3; cursor: ew-resize; touch-action: none; }
+.rv-wipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: 13px; width: 2px; background: var(--accent); }
+.rv-wipe::after { content: "◂▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 6px 4px; background: var(--accent); color: var(--bg); font-size: 11px; line-height: 1; border-radius: 3px; }
+.rv-frame.cmp-flip.show-a video.rv-b { visibility: hidden; }
+.rv-frame.cmp-flip.show-a .rv-lab.b, .rv-frame.cmp-flip:not(.show-a) .rv-lab.a { opacity: .35; }

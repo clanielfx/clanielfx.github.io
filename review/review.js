@@ -23,6 +23,9 @@
     s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
     return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
   }
+  // Drive API key, public by design: Google only accepts it from claniel.com and only for the Drive API,
+  // so it can only read files that are already shared "anyone with the link".
+  var KEY = 'AIzaSyCK07EDolZKZ1_4-HKfXvj1-EsSI09CzzY';
   var dl = $('rv-dl');
   var yt = q.get('y') || '';
   var okYt = /^[\w-]{11}$/.test(yt);
@@ -144,7 +147,6 @@
     // This key is public by design: Google only accepts it from claniel.com pages and only for the Drive API,
     // so it can only read files that are already shared "anyone with the link".
     // If Drive refuses (e.g. too many plays in a day), the page falls back to Drive's own player.
-    var KEY = 'AIzaSyCK07EDolZKZ1_4-HKfXvj1-EsSI09CzzY';
     var v = document.createElement('video');
     v.playsInline = true; v.preload = 'metadata';
     v.poster = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1920';
@@ -173,6 +175,88 @@
       render();
     });
   }
+  // ---- previous versions + compare (Drive files only). Link part: &prev=v3~<fileId>,v2~<fileId>
+  var prev = (q.get('prev') || '').split(',').map(function (x) {
+    var p = x.split('~'); return { ver: (p[0] || '').slice(0, 20), id: p[1] || '' };
+  }).filter(function (p) { return p.ver && /^[\w-]{20,80}$/.test(p.id); }).slice(0, 12);
+  if (drv && drv.video && prev.length) (function () {
+    var A = drv.video, B = null, mode = 'wipe', pick = null;
+    A.classList.add('rv-a');
+    var vers = $('rv-vers'), list = $('rv-vlist'), cmpBar = $('rv-cmp'), tip = $('rv-cmp-tip');
+    vers.hidden = false;
+    var labA = document.createElement('span'); labA.className = 'rv-lab a'; labA.textContent = 'A · ' + (ver || 'this version');
+    var labB = document.createElement('span'); labB.className = 'rv-lab b';
+    var wipe = document.createElement('div'); wipe.className = 'rv-wipe'; wipe.setAttribute('aria-hidden', 'true');
+    frame.appendChild(labA); frame.appendChild(labB); frame.appendChild(wipe);
+    var cur = document.createElement('button'); cur.type = 'button'; cur.className = 'mono rv-cur'; cur.disabled = true;
+    cur.textContent = (ver || 'current') + ' · this version'; list.appendChild(cur);
+    var btns = prev.map(function (p) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mono';
+      b.textContent = 'compare with ' + p.ver; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { start(p); });
+      list.appendChild(b); return b;
+    });
+    function sync(hard) {
+      if (!B || !isFinite(B.duration)) return;
+      var t = Math.min(A.currentTime, B.duration - 0.05);
+      if (Math.abs(B.currentTime - t) > (hard ? 0.02 : 0.15)) B.currentTime = t;
+    }
+    function setMode(m) {
+      mode = m;
+      frame.classList.remove('cmp-wipe', 'cmp-side', 'cmp-flip', 'show-a');
+      frame.classList.add('cmp-' + m);
+      cmpBar.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'); });
+      tip.textContent = m === 'wipe' ? 'Drag the blue line to wipe between versions. Both play in sync.'
+        : m === 'side' ? 'Both versions play side by side, in sync.'
+        : 'Press X (or the button) to flip between A and B at the same frame.';
+    }
+    function start(p) {
+      pick = p;
+      if (!B) {
+        B = document.createElement('video'); B.className = 'rv-b'; B.muted = true; B.playsInline = true; B.preload = 'auto';
+        A.insertAdjacentElement('afterend', B);
+        B.addEventListener('loadedmetadata', function () { sync(true); if (!A.paused) B.play().catch(function () {}); });
+      }
+      B.src = 'https://www.googleapis.com/drive/v3/files/' + p.id + '?alt=media&key=' + KEY;
+      labB.textContent = 'B · ' + p.ver;
+      btns.forEach(function (b, i) { b.setAttribute('aria-pressed', prev[i] === p ? 'true' : 'false'); });
+      frame.classList.add('cmp'); cmpBar.hidden = false; tip.hidden = false;
+      setMode(mode);
+    }
+    function stop() {
+      if (B) { B.pause(); B.removeAttribute('src'); B.load(); }
+      frame.classList.remove('cmp', 'cmp-wipe', 'cmp-side', 'cmp-flip', 'show-a');
+      cmpBar.hidden = true; tip.hidden = true; pick = null;
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    }
+    A.addEventListener('play', function () { if (pick && B) { sync(true); B.play().catch(function () {}); } });
+    A.addEventListener('pause', function () { if (pick && B) { B.pause(); sync(true); } });
+    A.addEventListener('seeked', function () { if (pick) sync(true); });
+    A.addEventListener('timeupdate', function () { if (pick) sync(false); });
+    A.addEventListener('ratechange', function () { if (B) B.playbackRate = A.playbackRate; });
+    cmpBar.querySelectorAll('[data-mode]').forEach(function (b) {
+      b.addEventListener('click', function () { if (b.dataset.mode === 'flip' && mode === 'flip') flip(); else setMode(b.dataset.mode); });
+    });
+    $('rv-exit').addEventListener('click', stop);
+    function flip() { if (pick && mode === 'flip') frame.classList.toggle('show-a'); }
+    frame.addEventListener('keydown', function (e) { if (e.key === 'x' || e.key === 'X') flip(); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'x' || e.key === 'X') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement !== frame) flip();
+    });
+    // wipe handle
+    function wipeTo(x) {
+      var r = frame.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(100, (x - r.left) / r.width * 100));
+      frame.style.setProperty('--wipe', pct.toFixed(2) + '%');
+    }
+    wipe.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); wipe.setPointerCapture(e.pointerId);
+      var move = function (ev) { wipeTo(ev.clientX); };
+      var up = function () { wipe.removeEventListener('pointermove', move); wipe.removeEventListener('pointerup', up); wipe.removeEventListener('pointercancel', up); };
+      wipe.addEventListener('pointermove', move); wipe.addEventListener('pointerup', up); wipe.addEventListener('pointercancel', up);
+    });
+  })();
+
   if (okId) dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
   else dl.hidden = true;
   function seek(s) { if (drv) drv.go(s); }
