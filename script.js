@@ -13,6 +13,12 @@
       el.setAttribute('data-quality', '720P');
       return m;
     }
+    // 4K only where it can be seen: the player is shown at least 2560 device pixels wide, on a fast connection
+    var k4 = el.getAttribute('data-file-4k'), px = el.getBoundingClientRect().width * (window.devicePixelRatio || 1);
+    if (k4 && px >= 2400 && (!c.effectiveType || (c.effectiveType === '4g' && c.downlink >= 10))) {  // Chrome caps downlink at 10
+      el.setAttribute('data-quality', '4K');
+      return k4;
+    }
     return hd;
   }
 

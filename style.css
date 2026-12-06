@@ -451,3 +451,5 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-frame.cmp-flip.show-a video.rv-b { visibility: hidden; }
 .rv-frame.cmp-flip.show-a .rv-lab.b, .rv-frame.cmp-flip:not(.show-a) .rv-lab.a { opacity: .35; }
 .rv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rv-4k { color: var(--soft); }
+.rv-4k b { color: var(--text); font-weight: 500; }

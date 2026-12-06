@@ -102,16 +102,20 @@
     return d;
   }
 
-  if (okId) {
-    // The original file (full quality, up to 4K), streamed straight from Google Drive through the Drive API.
-    // This key is public by design: Google only accepts it from claniel.com pages and only for the Drive API,
-    // so it can only read files that are already shared "anyone with the link".
-    // If Drive refuses (e.g. too many plays in a day), the page falls back to Drive's own player.
+  // Default playback: Google Drive's own player (up to 1080p; the Download button gives the 4K original).
+  function mountDrive() {
+    drv = null; now = null; $('rv-now').hidden = true;
+    mount('https://drive.google.com/file/d/' + id + '/preview', 'no-referrer');
+    if (typeof notes !== 'undefined') render();
+  }
+  // Compare mode: the original files (up to 4K) streamed straight from Drive through the Drive API, in the
+  // clanielfx player, so two versions can be played in sync. The key is public by design: Google only accepts
+  // it from claniel.com pages and only for the Drive API, so it can only read files shared "anyone with the link".
+  function mountFile(onFail) {
     var v = document.createElement('video');
-    v.playsInline = true; v.preload = 'metadata';
-    v.poster = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1920';
+    v.playsInline = true; v.preload = 'auto';
     v.src = 'https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&key=' + DRIVE_KEY;
-    frame.innerHTML = ''; frame.appendChild(v);
+    frame.innerHTML = ''; frame.className = 'rv-frame'; frame.appendChild(v);
     var waiting = false, vstarted = false;
     drv = controls({
       video: v,
@@ -120,33 +124,30 @@
       dur: function () { return isFinite(v.duration) ? v.duration : 0; },
       seekTo: function (s) { v.currentTime = s; },
       setMuted: function (m) { v.muted = m; },
-      loading: function () { return vstarted && waiting; },
-      started: function () { return vstarted; }
+      loading: function () { return waiting || v.readyState < 2; },
+      started: function () { return true; }
     });
     ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(function (ev) { v.addEventListener(ev, function () { drv && drv.draw(); }); });
     v.addEventListener('timeupdate', function () { now = v.currentTime; drv && drv.draw(); });
     v.addEventListener('waiting', function () { waiting = true; drv && drv.draw(); });
     ['playing', 'canplay', 'seeked'].forEach(function (ev) { v.addEventListener(ev, function () { waiting = false; drv && drv.draw(); }); });
-    v.addEventListener('error', function () {
-      if (vstarted && now) return;           // a hiccup mid-play: keep the player
-      drv = null; now = null; $('rv-now').hidden = true;
-      mount('https://drive.google.com/file/d/' + id + '/preview', 'no-referrer');
-      render();
-    });
+    v.addEventListener('error', function () { if (!now) onFail(); });
+    if (typeof notes !== 'undefined') render();
+    return v;
   }
+  if (okId) mountDrive();
+
   // ---- previous versions + compare (Drive files only). Link part: &prev=v3~<fileId>,v2~<fileId>
   var prev = (q.get('prev') || '').split(',').map(function (x) {
     var p = x.split('~'); return { ver: (p[0] || '').slice(0, 20), id: p[1] || '' };
   }).filter(function (p) { return p.ver && /^[\w-]{20,80}$/.test(p.id); }).slice(0, 12);
-  if (drv && drv.video && prev.length) (function () {
-    var A = drv.video, B = null, mode = 'wipe', pick = null;
-    A.classList.add('rv-a');
+  if (okId && prev.length) (function () {
+    var A = null, B = null, mode = 'wipe', pick = null;
     var vers = $('rv-vers'), list = $('rv-vlist'), cmpBar = $('rv-cmp'), tip = $('rv-cmp-tip');
     vers.hidden = false;
     var labA = document.createElement('span'); labA.className = 'rv-lab a'; labA.textContent = 'A · ' + (ver || 'this version');
     var labB = document.createElement('span'); labB.className = 'rv-lab b';
     var wipe = document.createElement('div'); wipe.className = 'rv-wipe'; wipe.setAttribute('aria-hidden', 'true');
-    frame.appendChild(labA); frame.appendChild(labB); frame.appendChild(wipe);
     var cur = document.createElement('button'); cur.type = 'button'; cur.className = 'mono rv-cur'; cur.disabled = true;
     cur.textContent = (ver || 'current') + ' · this version'; list.appendChild(cur);
     var btns = prev.map(function (p) {
@@ -159,7 +160,7 @@
     // if B is still buffering while A plays, A waits on that frame until B catches up.
     var held = false, loop = 0;
     function tick() {
-      if (!pick || !B || !isFinite(B.duration)) return;
+      if (!pick || !A || !B || !isFinite(B.duration)) return;
       var t = Math.min(A.currentTime, B.duration - 0.05), diff = t - B.currentTime;
       if (A.paused && !held) {
         if (!B.paused) B.pause();
@@ -188,6 +189,15 @@
         : 'Press X (or the button) to flip between A and B at the same frame.';
     }
     function start(p) {
+      if (!A) {                                    // leave Drive's player for the synced 4K players
+        A = mountFile(function () {
+          stop();
+          tip.hidden = false; tip.textContent = 'Compare couldn’t load from Google Drive right now. Please try again in a little while.';
+        });
+        A.classList.add('rv-a'); B = null;
+        frame.appendChild(labA); frame.appendChild(labB); frame.appendChild(wipe);
+        ['play', 'pause', 'seeking', 'seeked', 'ratechange'].forEach(function (ev) { A.addEventListener(ev, tick); });
+      }
       pick = p;
       if (!B) {
         B = document.createElement('video'); B.className = 'rv-b'; B.muted = true; B.playsInline = true; B.preload = 'auto';
@@ -201,14 +211,15 @@
       clearInterval(loop); loop = setInterval(tick, 100);
       setMode(mode);
     }
-    function stop() {
-      clearInterval(loop); pick = null; if (held) { held = false; A.play().catch(function () {}); }
+    function stop() {                              // back to Drive's player
+      clearInterval(loop); pick = null; held = false;
       if (B) { B.pause(); B.removeAttribute('src'); B.load(); }
-      frame.classList.remove('cmp', 'cmp-wipe', 'cmp-side', 'cmp-flip', 'show-a');
-      cmpBar.hidden = true; tip.hidden = true; pick = null;
+      if (A) { A.pause(); A.removeAttribute('src'); A.load(); }
+      A = null; B = null;
+      cmpBar.hidden = true; tip.hidden = true;
       btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      mountDrive();
     }
-    ['play', 'pause', 'seeking', 'seeked', 'ratechange'].forEach(function (ev) { A.addEventListener(ev, tick); });
     cmpBar.querySelectorAll('[data-mode]').forEach(function (b) {
       b.addEventListener('click', function () { if (b.dataset.mode === 'flip' && mode === 'flip') flip(); else setMode(b.dataset.mode); });
     });
