@@ -150,6 +150,9 @@
     // data-yt-start / data-yt-end (whole seconds) trim a YouTube video without re-uploading it
     var ys = parseInt(el.getAttribute('data-yt-start'), 10), ye = parseInt(el.getAttribute('data-yt-end'), 10);
     if (y) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0' + (ys > 0 ? '&start=' + ys : '') + (ye > 0 ? '&end=' + ye : '');
+    // Google Drive (file shared as 'anyone with the link'): data-gdrive="FILE_ID"
+    var g = el.getAttribute('data-gdrive');
+    if (g && /^[\w-]+$/.test(g)) return 'https://drive.google.com/file/d/' + g + '/preview';
     return null;
   }
 
