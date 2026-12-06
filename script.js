@@ -275,7 +275,8 @@
     function urlFor(c) { return blobs[c] || c; }
     // load every stage clip of this breakdown into memory (one after another) once it's on screen
     function preloadAll(first) {
-      var list = [first].concat(Array.prototype.map.call(btns, clipOf).filter(function (c) { return c !== first; }));
+      // the first clip is already streaming in the player, so only fetch the others
+      var list = Array.prototype.map.call(btns, clipOf).filter(function (c) { return c !== first; });
       (function next(i) {
         if (i >= list.length) return;
         var c = list[i];
