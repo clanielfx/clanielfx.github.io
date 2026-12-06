@@ -147,7 +147,9 @@
     // unlisted Vimeo videos also need their private key: data-vimeo-h="56a86691b8"
     var vh = el.getAttribute('data-vimeo-h');
     if (v) return 'https://player.vimeo.com/video/' + encodeURIComponent(v) + '?autoplay=1&title=0&byline=0&portrait=0' + (vh ? '&h=' + encodeURIComponent(vh) : '');
-    if (y) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0';
+    // data-yt-start / data-yt-end (whole seconds) trim a YouTube video without re-uploading it
+    var ys = parseInt(el.getAttribute('data-yt-start'), 10), ye = parseInt(el.getAttribute('data-yt-end'), 10);
+    if (y) return 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0' + (ys > 0 ? '&start=' + ys : '') + (ye > 0 ? '&end=' + ye : '');
     return null;
   }
 
