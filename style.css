@@ -372,3 +372,5 @@ img { display: block; max-width: 100%; }
 .lg figcaption { position: absolute; left: 10px; bottom: 10px; padding: 4px 8px; background: rgba(10, 12, 16, .72); border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--soft); letter-spacing: .04em; }
 @media (max-width: 760px) { .lg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .lg img { transition: none; } }
+/* a wide tile sharing a row with portraits takes the row height instead of its own ratio */
+.lg .lg-fill { aspect-ratio: auto; }
