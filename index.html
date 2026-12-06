@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <header class="site-header">
@@ -111,29 +111,29 @@
             <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_010_01.mp4"
               data-note="The final shot.">01 FINAL</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_02.mp4"
-              data-note="Pyro simulation.">02 PYRO SIM</button>
+              data-note="The base pyro simulation: density, temperature and velocity fields.">02 PYRO SIM</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_03.mp4"
-              data-note="Converting the fog volume to VDB.">03 FOG → VDB</button>
+              data-note="Converting the pyro density field to a VDB so it can be meshed.">03 DENSITY → VDB</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_04.mp4"
-              data-note="Meshing the VDB for the stylised look.">04 VDB → MESH</button>
+              data-note="Converting the VDB to polygons, which turns soft smoke into solid, cartoon-like shapes.">04 VDB → MESH</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_05.mp4"
-              data-note="Sparks: POPs advected by the pyro velocity.">05 POP ADVECT</button>
+              data-note="Spark particles (POPs) carried along by the pyro sim&#39;s velocity field.">05 POP ADVECT</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_06.mp4"
-              data-note="The age attribute drives alpha.">06 AGE → ALPHA</button>
+              data-note="Each spark&#39;s age drives its alpha, so sparks fade out as they die.">06 AGE → ALPHA</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_07.mp4"
-              data-note="FX on 2s (12 fps) for the animated look.">07 ON 2S</button>
+              data-note="Each FX frame held for two frames (animating on twos, 12 fps) for a hand-animated feel.">07 ON 2S</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_08.mp4"
-              data-note="Dot-product cel shading.">08 CEL SHADING</button>
+              data-note="Toon shading: the angle between surface and light (a dot product) is stepped into flat bands of colour.">08 CEL SHADING</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_09.mp4"
-              data-note="Custom alpha AOV.">09 ALPHA AOV</button>
+              data-note="A custom alpha pass (AOV) rendered out for compositing.">09 ALPHA AOV</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_010_10.mp4"
-              data-note="FX beauty comp.">10 BEAUTY COMP</button>
+              data-note="The FX beauty pass composited into the shot.">10 BEAUTY COMP</button>
           </div>
         </div>
         <div class="info">
           <h3>Stylised smoke, fire &amp; sparks</h3>
-          <p>Step-by-step breakdown for creating stylised smoke, fire and sparks in Houdini.</p>
-          <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Pyro sim, VDB meshing, POP sparks, alpha from age</dd></dl>
+          <p>Stylised smoke, fire and sparks built from a pyro sim in Houdini, step by step from sim to comp.</p>
+          <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Pyro sim, VDB to polygons, POP sparks, age-based alpha, cel shading</dd></dl>
           <div class="stage-note">
             <span class="mono accent" data-stage-title>01 · FINAL</span>
             <p data-stage-note>The final shot.</p>
@@ -156,14 +156,14 @@
             <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_020_01.mp4"
               data-note="The final shot.">01 FINAL</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_020_02.mp4"
-              data-note="The procedural melt in clay render: noise pushes the points down to the ground.">02 CLAY MELT</button>
+              data-note="The procedural melt in a clay render (no textures), so the shape of the deformation reads clearly.">02 CLAY MELT</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_020_03.mp4"
-              data-note="The melt with textures and shading.">03 SHADED MELT</button>
+              data-note="The same melt with textures, shading and lighting.">03 SHADED MELT</button>
           </div>
         </div>
         <div class="info">
           <h3>Environment melt</h3>
-          <p>An underground set melting down around the shot. Fully procedural, no simulation: a noise field pushes the points down to the ground.</p>
+          <p>An underground set melting around the camera. Fully procedural, no simulation: a noise field pushes the geometry&#39;s points down towards the ground.</p>
           <dl class="spec"><dt>METHOD</dt><dd>Procedural · no sim</dd><dt>TASKS</dt><dd>Noise-driven point deformation, look-dev, lighting &amp; comp</dd></dl>
           <div class="stage-note">
             <span class="mono accent" data-stage-title>01 · FINAL</span>
@@ -187,19 +187,19 @@
             <button type="button" class="stage" aria-pressed="true" data-clip="media/bd_030_01.mp4"
               data-note="The final shot.">01 FINAL</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_02.mp4"
-              data-note="Coin animation and look blocking.">02 BLOCKING</button>
+              data-note="Blocking the coin animation, camera and look before simulating.">02 BLOCKING</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_03.mp4"
-              data-note="FLIP simulation of the floor.">03 FLIP SIM</button>
+              data-note="The floor simulated as FLIP liquid as the coin sinks in.">03 FLIP SIM</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_04.mp4"
-              data-note="Meshing the FLIP particles.">04 FLIP → MESH</button>
+              data-note="Turning the FLIP particles into a smooth surface mesh for rendering.">04 FLIP → MESH</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_030_05.mp4"
-              data-note="Transferring UVs so the floor texture follows the liquid.">05 UV TRANSFER</button>
+              data-note="Transferring the floor&#39;s UVs onto the fluid mesh so the terrazzo pattern moves with the liquid.">05 UV TRANSFER</button>
           </div>
         </div>
         <div class="info">
           <h3>Floor melt</h3>
           <p>A coin lands on a terrazzo floor and sinks into it as the floor turns liquid.</p>
-          <dl class="spec"><dt>SOLVER</dt><dd>FLIP</dd><dt>TASKS</dt><dd>Coin animation, FLIP sim, meshing, UV transfer</dd></dl>
+          <dl class="spec"><dt>SOLVER</dt><dd>FLIP</dd><dt>TASKS</dt><dd>Coin animation, FLIP sim, fluid meshing, UV transfer</dd></dl>
           <div class="stage-note">
             <span class="mono accent" data-stage-title>01 · FINAL</span>
             <p data-stage-note>The final shot.</p>
@@ -224,13 +224,13 @@
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_040_02.mp4"
               data-note="All the stylised elements: fuse sparks, sparks, fire and smoke.">02 STYLISED ELEMENTS</button>
             <button type="button" class="stage" aria-pressed="false" data-clip="media/bd_040_03.mp4"
-              data-note="The raw pyro and POP simulations each stylised element was built from.">03 SIM ELEMENTS</button>
+              data-note="The raw pyro and POP simulations, rendered realistically, that each stylised element was built from.">03 SIM ELEMENTS</button>
           </div>
         </div>
         <div class="info">
           <h3>Stylised fire, sparks &amp; smoke</h3>
           <p>A fuse lit in the hand: the final shot, then every stylised element and the raw sims they were built from.</p>
-          <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Fuse sparks, sparks, fire &amp; smoke; photoreal sims re-shaded to a stylised look</dd></dl>
+          <dl class="spec"><dt>SOLVER</dt><dd>Pyro · POPs</dd><dt>TASKS</dt><dd>Fuse sparks, sparks, fire &amp; smoke; realistic sims re-shaded to a stylised look</dd></dl>
           <div class="stage-note">
             <span class="mono accent" data-stage-title>01 · FINAL SHOT</span>
             <p data-stage-note>The final shot.</p>
@@ -250,6 +250,6 @@
     </nav>
   </div>
 </footer>
-<script src="script.js?v=48"></script>
+<script src="script.js?v=49"></script>
 </body>
 </html>
