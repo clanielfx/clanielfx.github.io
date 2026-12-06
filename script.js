@@ -3,38 +3,10 @@
 // data-inline plays it in place (used for the demoreel); otherwise it opens in the lightbox.
 
 (function () {
-  // A video file served directly (e.g. from R2): add data-file="https://media.claniel.com/reel.mp4"
+  // A video file served directly (e.g. a self-hosted reel): add data-file="media/reel.mp4"
   // to a .video element and it plays in the clanielfx player (with data-youtube as automatic backup).
   function directSrc(el) {
     return el.getAttribute('data-file') || null;
-  }
-
-  // Streaming playlists (.m3u8): Safari plays them natively; other browsers load hls.js on demand.
-  var hlsLoading = null;
-  function loadHlsLib() {
-    if (!hlsLoading) hlsLoading = new Promise(function (res, rej) {
-      var s = document.createElement('script');
-      // Pinned version + integrity hash: the browser refuses the file if it was ever altered.
-      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js';
-      s.integrity = 'sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg';
-      s.crossOrigin = 'anonymous';
-      s.onload = res; s.onerror = rej; document.head.appendChild(s);
-    });
-    return hlsLoading;
-  }
-  function playHls(video, src, onReady) {
-    var native = function () { video.src = src; if (onReady) video.addEventListener('loadedmetadata', onReady, { once: true }); };
-    if (!window.MediaSource && video.canPlayType('application/vnd.apple.mpegurl')) { native(); return; } // iPhone
-    loadHlsLib().then(function () {
-      if (!window.Hls || !window.Hls.isSupported()) { native(); return; }
-      var h = new window.Hls({ startLevel: -1 });
-      h.loadSource(src); h.attachMedia(video);
-      h.on(window.Hls.Events.MANIFEST_PARSED, function () {
-        h.currentLevel = h.levels.length - 1; // always the highest quality
-        if (onReady) onReady();
-      });
-      video._hls = h;
-    }).catch(native);
   }
 
   function fmt(t) {
@@ -162,6 +134,7 @@
     f.allow = 'autoplay; fullscreen; picture-in-picture';
     f.allowFullscreen = true;
     f.title = 'Video player';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
     return f;
   }
 
@@ -174,16 +147,22 @@
   document.body.appendChild(box);
   var stage = box.querySelector('.stage');
 
+  var lastFocus = null;
   function openBox(node) {
+    lastFocus = document.activeElement;
     stage.innerHTML = '';
     stage.appendChild(node);
     box.classList.add('open');
     document.body.style.overflow = 'hidden';
+    box.querySelector(".close").focus({ preventScroll: true });
   }
   function closeBox() {
+    var wasOpen = box.classList.contains('open');
     box.classList.remove('open');
+    if (!wasOpen) return;
     stage.innerHTML = '';
     document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   box.addEventListener('click', function (e) {
     if (e.target === box || e.target.closest('.close')) closeBox();
@@ -275,6 +254,7 @@
     function urlFor(c) { return blobs[c] || c; }
     // load every stage clip of this breakdown into memory (one after another) once it's on screen
     function preloadAll(first) {
+      if (conn.saveData) return;  // respect data-saver: load each stage only when it's clicked
       // the first clip is already streaming in the player, so only fetch the others
       var list = Array.prototype.map.call(btns, clipOf).filter(function (c) { return c !== first; });
       (function next(i) {
@@ -329,8 +309,30 @@
     var io = new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
     }, { rootMargin: '400px' });
+    // pause the loop while the breakdown is off screen (saves battery, smoother scrolling on phones)
+    var vis = new IntersectionObserver(function (es) {
+      var on = es[es.length - 1].isIntersecting;
+      if (!ready) return;
+      if (on) front.play().catch(function () {}); else { front.pause(); back.pause(); }
+    });
+    vis.observe(bd);
     io.observe(bd);
   });
+
+  // Lazy thumbnails: .video[data-bg] only loads its picture when it's about to scroll into view
+  var lazy = document.querySelectorAll('.video[data-bg]');
+  if (lazy.length) {
+    var lio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        el.style.backgroundImage = 'url("' + el.getAttribute('data-bg').replace(/["\\]/g, '') + '")';
+        el.removeAttribute('data-bg');
+        lio.unobserve(el);
+      });
+    }, { rootMargin: '600px' });
+    lazy.forEach(function (el) { lio.observe(el); });
+  }
 
   // Videography tabs
   var tabs = document.querySelectorAll('.tabs [data-filter]');
