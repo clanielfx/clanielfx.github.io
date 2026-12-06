@@ -171,6 +171,43 @@
           </div>
         </div>
       </article>
+
+      <!-- BREAKDOWN 030  (to add a new shot breakdown, copy this whole <article> block)
+           data-src on the <article> = the breakdown video (.mp4 or .m3u8). Shot 010 is still served from Squarespace:
+           move it before cancelling Squarespace.
+           Each stage button = one cut of that video: data-start / data-end are FRAME numbers (end = first frame of the next cut), at data-fps; the cut loops while selected.
+           Rename a stage by editing the button text; data-note is the text shown under the info table. -->
+      <article class="breakdown" data-breakdown data-src="media/fx_floor_melt.mp4" data-poster="media/fx_floor_melt.jpg" data-fps="24">
+        <div class="bd-media">
+          <div class="viewer">
+            <span class="corner tl" data-stage-label>01 · FINAL</span>
+            <span class="corner tr">SHOT_030</span>
+            <div class="viewer-body"><span class="mute">[breakdown video]</span></div>
+          </div>
+          <div class="playbar" role="group" aria-label="Breakdown stages">
+            <button type="button" class="stage" aria-pressed="true" data-start="0" data-end="52"
+              data-note="The final shot.">01 FINAL</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="52" data-end="127"
+              data-note="Coin animation and look blocking.">02 BLOCKING</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="127" data-end="187"
+              data-note="FLIP simulation of the floor.">03 FLIP SIM</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="187" data-end="247"
+              data-note="Meshing the FLIP particles.">04 FLIP → MESH</button>
+            <button type="button" class="stage" aria-pressed="false" data-start="247" data-end="307"
+              data-note="Transferring UVs so the floor texture follows the liquid.">05 UV TRANSFER</button>
+          </div>
+        </div>
+        <div class="info">
+          <span class="mono accent">SHOT_030</span>
+          <h3>Floor melt</h3>
+          <p>A coin lands on a terrazzo floor and sinks into it as the floor turns liquid.</p>
+          <dl class="spec"><dt>SOLVER</dt><dd>FLIP</dd><dt>TASKS</dt><dd>Coin animation, FLIP sim, meshing, UV transfer</dd></dl>
+          <div class="stage-note">
+            <span class="mono accent" data-stage-title>01 · FINAL</span>
+            <p data-stage-note>The final shot.</p>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 </main>
