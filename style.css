@@ -30,13 +30,18 @@ body {
 }
 main { flex: 1; }
 
-/* Background: faint Houdini node networks (media/nodes.svg, made by mknodes.py), fixed behind the page */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: url(media/nodes.svg?v=2) center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(#000 80%, transparent);
-          mask-image: linear-gradient(#000 80%, transparent);
-}
+/* Node wires: script.js draws an SVG behind the page that wires the sections together
+   like a Houdini network (every element with data-node is a node). */
+.net { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; overflow: visible; }
+.net path { fill: none; stroke: #B4B9BF; stroke-opacity: .22; stroke-width: 1.5; }
+.net path.side { stroke-opacity: .14; stroke-width: 1.2; }
+.net .dot { fill: #121315; stroke: #B4B9BF; stroke-opacity: .45; stroke-width: 1.5; }
+.net .n-box { fill: #B4B9BF; fill-opacity: .03; stroke: #B4B9BF; stroke-opacity: .18; }
+.net .n-flag { fill: #B4B9BF; fill-opacity: .06; }
+.net .n-box.disp { fill: #5AB0FF; fill-opacity: .07; stroke: #5AB0FF; stroke-opacity: .4; }
+.net .n-flag.disp { fill: #5AB0FF; fill-opacity: .5; }
+.net text { font-family: var(--mono); font-size: 12px; fill: #B4B9BF; fill-opacity: .28; }
+.net text.disp { fill: #5AB0FF; fill-opacity: .55; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--accent); }
 img { display: block; max-width: 100%; }
@@ -212,7 +217,7 @@ img { display: block; max-width: 100%; }
 .credits { list-style: none; margin: 0; padding: 8px 24px; background: var(--panel); border: 1px solid var(--line); }
 .credit:last-child { border-bottom: 0; }
 .credit {
-  display: grid; grid-template-columns: 48px minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 70px 110px;
+  display: grid; grid-template-columns: 40px 128px minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 56px 110px;
   gap: 16px; align-items: center; padding: 18px 12px;
   border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--soft);
   transition: background .2s;
@@ -220,6 +225,8 @@ img { display: block; max-width: 100%; }
 .credit:not(.head):hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .credit.head { font-size: 11px; color: var(--mute); letter-spacing: 0.08em; padding-top: 12px; padding-bottom: 12px; }
 .c-num { color: var(--mute); }
+.c-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); background: var(--well); }
+.credit.head .c-thumb { border: 0; background: none; }
 .c-title { font-family: var(--sans); font-size: 17px; font-weight: 600; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
 .credit.head .c-title { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--mute); }
 .c-title small { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--accent); letter-spacing: 0.06em; }
@@ -282,10 +289,13 @@ img { display: block; max-width: 100%; }
   .credits { padding: 4px 16px; }
   .nav a { padding: 8px 10px; }
   .playbar { flex-wrap: wrap; }
-  .credit { grid-template-columns: 32px minmax(0, 1fr) auto; row-gap: 4px; }
+  .credit { grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: start; }
   .credit.head { display: none; }
-  .c-studio, .c-role, .c-year { grid-column: 2; font-size: 12px; }
-  .c-link { grid-column: 3; grid-row: 1; }
+  .c-num { display: none; }
+  .c-thumb { grid-column: 1; grid-row: 1 / span 5; }
+  .c-title, .c-studio, .c-role, .c-year, .c-link { grid-column: 2; }
+  .c-studio, .c-role, .c-year { font-size: 12px; }
+  .c-link { justify-self: start; padding: 4px 0; }
   .playbar .stage { flex: 1 1 auto !important; min-width: 0; }
   .hero { padding-top: 32px; padding-bottom: 64px; }
   .bd-media, .breakdown .info { flex-basis: 100%; }

@@ -346,3 +346,76 @@
     });
   });
 })();
+
+// Node wires: draw the page as a Houdini network. Every [data-node] is a node with an input dot on top
+// and an output dot underneath; consecutive nodes are wired together. On wide screens two small side
+// networks (pyro and FLIP) are drawn in the margins and wired into the first and third breakdowns.
+(function () {
+  var nodes = document.querySelectorAll('[data-node]');
+  if (nodes.length < 2) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'net'); svg.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(svg);
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function wire(x1, y1, x2, y2, cls) {
+    var m = Math.max(40, (y2 - y1) / 2);
+    el('path', { d: 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (y2 - m) + ' ' + x2 + ' ' + y2, 'class': cls || '' });
+  }
+  function box(r) {
+    var b = r.getBoundingClientRect();
+    return { l: b.left + scrollX, t: b.top + scrollY, w: b.width, h: b.height };
+  }
+  var SIDE = {
+    left: { target: 0, names: ['sphere1', 'scatter1', 'pyrosource1', 'pyrosolver1', 'OUT_SMOKE'] },
+    right: { target: 2, names: ['grid1', 'flipsource1', 'flipsolver1', 'particlefluidsurface1', 'OUT_FLIP'] }
+  };
+  function sideNet(side, b, gutter) {
+    var NW = 96, NH = 24, GAP = 58, n = SIDE[side].names.length;
+    var x = side === 'left' ? b.l - gutter / 2 - NW / 2 : b.l + b.w + gutter / 2 - NW / 2;
+    var y0 = b.t - (n * NH + (n - 1) * GAP) - 40;
+    SIDE[side].names.forEach(function (name, i) {
+      var y = y0 + i * (NH + GAP), last = i === n - 1, c = last ? ' disp' : '';
+      if (i) wire(x + NW / 2, y - GAP, x + NW / 2, y, 'side');
+      el('rect', { x: x, y: y, width: NW, height: NH, rx: 4, 'class': 'n-box' + c });
+      el('rect', { x: x + NW - 12, y: y, width: 12, height: NH, rx: 3, 'class': 'n-flag' + c });
+      var lx = side === 'left' ? x - 10 : x + NW + 10;
+      el('text', { x: lx, y: y + 16, 'text-anchor': side === 'left' ? 'end' : 'start', 'class': c.trim() }, name);
+    });
+    // OUT node -> the breakdown's top edge, entering from the side like a second input
+    var ox = x + NW / 2, oy = y0 + (n - 1) * (NH + GAP) + NH;
+    var ix = side === 'left' ? b.l + 28 : b.l + b.w - 28;
+    wire(ox, oy, ix, b.t, 'side');
+    el('circle', { cx: ix, cy: b.t, r: 4, 'class': 'dot' });
+  }
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var doc = document.documentElement;
+    svg.setAttribute('width', doc.scrollWidth); svg.setAttribute('height', doc.scrollHeight);
+    var bs = [].map.call(nodes, box).filter(function (b) { return b.h > 0; });
+    bs.forEach(function (b, i) {
+      var cx = b.l + b.w / 2;
+      if (i) { var p = bs[i - 1]; wire(p.l + p.w / 2, p.t + p.h, cx, b.t); }
+      if (i) el('circle', { cx: cx, cy: b.t, r: 4, 'class': 'dot' });
+      if (i < bs.length - 1) el('circle', { cx: cx, cy: b.t + b.h, r: 4, 'class': 'dot' });
+    });
+    var bds = document.querySelectorAll('.breakdown[data-node]');
+    var gutter = bds.length ? bds[0].getBoundingClientRect().left : 0;
+    if (gutter >= 170) {
+      ['left', 'right'].forEach(function (s) {
+        var t = bds[SIDE[s].target]; if (t) sideNet(s, box(t), gutter);
+      });
+    }
+  }
+  var raf = 0;
+  function later() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+  draw();
+  if ('ResizeObserver' in window) new ResizeObserver(later).observe(document.body);
+  addEventListener('resize', later);
+  addEventListener('load', later);
+})();

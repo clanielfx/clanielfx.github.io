@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <header class="site-header">
@@ -45,7 +45,7 @@
         <div><dt>loc:</dt><dd>sydney</dd></div>
       </dl>
     </div>
-    <div class="reel-frame">
+    <div class="reel-frame" data-node="demoreel">
       <div class="reel-bar">
         <h2 class="reel-label">/obj/demoreel/2026</h2>
       </div>
@@ -65,12 +65,13 @@
     <h2 class="section-title">// CREDITS</h2>
     <!-- To add a credit: copy one <li class="credit"> block and put the YouTube / Vimeo link in href.
          It opens in a new tab and starts playing there. -->
-    <ul class="credits">
+    <ul class="credits" data-node="credits">
       <li class="credit head" aria-hidden="true">
-        <span class="c-num">#</span><span class="c-title">PRODUCTION</span><span class="c-studio">STUDIO / CLIENT</span><span class="c-role">ROLE</span><span class="c-year">YEAR</span><span class="c-link"></span>
+        <span class="c-num">#</span><span class="c-thumb"></span><span class="c-title">PRODUCTION</span><span class="c-studio">STUDIO / CLIENT</span><span class="c-role">ROLE</span><span class="c-year">YEAR</span><span class="c-link"></span>
       </li>
       <li class="credit">
         <span class="c-num">01</span>
+        <img class="c-thumb" src="https://i.ytimg.com/vi/vLxRkud2I50/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
         <span class="c-title">Oniko<small>ANIMATED SHORT</small></span>
         <span class="c-studio">UTS Animal Logic Academy</span>
         <span class="c-role">Junior FX Artist</span>
@@ -79,6 +80,7 @@
       </li>
       <li class="credit">
         <span class="c-num">02</span>
+        <img class="c-thumb" src="https://i.ytimg.com/vi/RbY8P5AxrI8/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
         <span class="c-title">Occupational Hazard<small>VFX SHORT FILM</small></span>
         <span class="c-studio">UTS Animal Logic Academy</span>
         <span class="c-role">Junior FX Artist</span>
@@ -96,7 +98,7 @@
            move it before cancelling Squarespace.
            Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/bd_010_01.mp4" data-poster="media/fx_stylised_smoke.jpg">
+      <article class="breakdown" data-node="breakdown010" data-breakdown data-src="media/bd_010_01.mp4" data-poster="media/fx_stylised_smoke.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
@@ -141,7 +143,7 @@
            move it before cancelling Squarespace.
            Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/bd_020_01.mp4" data-poster="media/fx_env_melting.jpg">
+      <article class="breakdown" data-node="breakdown020" data-breakdown data-src="media/bd_020_01.mp4" data-poster="media/fx_env_melting.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
@@ -172,7 +174,7 @@
            move it before cancelling Squarespace.
            Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/bd_030_01.mp4" data-poster="media/fx_floor_melt.jpg">
+      <article class="breakdown" data-node="breakdown030" data-breakdown data-src="media/bd_030_01.mp4" data-poster="media/fx_floor_melt.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL</span>
@@ -207,7 +209,7 @@
            move it before cancelling Squarespace.
            Each stage button plays its own frame-exact clip (data-clip, cut from the full breakdown by cut_clips.py); the cut loops while selected.
            Rename a stage by editing the button text; data-note is the text shown under the info table. -->
-      <article class="breakdown" data-breakdown data-src="media/bd_040_01.mp4" data-poster="media/fx_stylised_fire.jpg">
+      <article class="breakdown" data-node="breakdown040" data-breakdown data-src="media/bd_040_01.mp4" data-poster="media/fx_stylised_fire.jpg">
         <div class="bd-media">
           <div class="viewer">
             <span class="corner tl" data-stage-label>01 · FINAL SHOT</span>
@@ -245,6 +247,6 @@
     </nav>
   </div>
 </footer>
-<script src="script.js?v=28"></script>
+<script src="script.js?v=29"></script>
 </body>
 </html>
