@@ -408,7 +408,6 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-yt.rv-paused .rv-big { display: inline-flex; }
 /* before it starts and once it ends, cover YouTube's own start/end screens */
 .rv-yt:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border: 0; }
-.rv-yt.rv-started 
 /* About: profile, photo, technical, experience. Computer: tables on the left, photo on the right.
    Phone: one column in page order (profile, photo, technical, experience), then the bio. */
 .about-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 48px; row-gap: 28px; align-items: start; padding-bottom: 64px; }
