@@ -425,3 +425,20 @@ button.rv-tc { background: none; border: 0; padding: 2px 0 0; text-align: left; 
 button.rv-tc:hover { text-decoration: underline; }
 .rv-time { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
 .rv-tl { display: flex; flex-direction: column; gap: 4px; }
+
+/* review: YouTube stream under the clanielfx controls (YouTube's own interface never shows) */
+.rv-yt { overflow: hidden; }
+.rv-yt iframe { pointer-events: none; }
+.rv-click { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.rv-big {
+  position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 64px; display: none; align-items: center; justify-content: center;
+  border: 1px solid var(--accent); background: rgba(12, 13, 14, 0.75); color: var(--accent); cursor: pointer;
+}
+.rv-big svg { width: 26px; height: 26px; }
+.rv-yt.rv-paused .rv-big { display: inline-flex; }
+/* before it starts and once it ends, cover YouTube's own start/end screens */
+.rv-yt.rv-ended::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; pointer-events: none; }
+.rv-yt:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border: 0; }
+.rv-poster { position: absolute; inset: 0; z-index: 1; background: #000 center / cover no-repeat; pointer-events: none; transition: opacity .25s; }
+.rv-yt.rv-started .rv-poster { opacity: 0; }
