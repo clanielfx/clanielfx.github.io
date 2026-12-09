@@ -12,6 +12,27 @@
   $('rv-title').textContent = project;
   $('rv-ver').textContent = ver ? ver.toUpperCase() : 'IN REVIEW';
 
+  // optional extras from the link: d = delivery date, due = notes deadline (YYYY-MM-DD), hd = 1080p Drive file
+  function day(k) {
+    var v = q.get(k) || '', m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return '';
+    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(dt) ? '' : dt.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  var sent = day('d'), due = day('due');
+  if (sent || due) {
+    var meta = $('rv-meta'), bits = [];
+    if (ver) bits.push(ver);
+    if (sent) bits.push('Delivered ' + sent);
+    meta.textContent = bits.join(' · ');
+    if (due) {
+      var b = document.createElement('b'); b.textContent = (bits.length ? ' · ' : '') + 'Notes by ' + due;
+      meta.appendChild(b);
+    }
+    meta.hidden = false;
+  }
+  var hdId = q.get('hd') || '', okHd = /^[\w-]{20,80}$/.test(hdId);
+
   var ICON = {
     play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
     pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
@@ -250,6 +271,18 @@
 
   if (okId) dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
   else dl.hidden = true;
+  if (okHd) { $('rv-dl-hd').href = 'https://drive.google.com/uc?export=download&id=' + hdId; $('rv-dl-hd').hidden = false; }
+  // file sizes on the download buttons, so a 25 GB master never surprises anyone
+  function size(fid, el) {
+    fetch('https://www.googleapis.com/drive/v3/files/' + fid + '?fields=size&key=' + DRIVE_KEY)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var b = j && +j.size; if (!b) return;
+        el.textContent = ' · ' + (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB');
+      }, function () {});
+  }
+  if (okId) size(id, $('rv-size'));
+  if (okHd) size(hdId, $('rv-size-hd'));
   function seek(s) { if (drv) drv.go(s); }
   function fillNow() { if (now !== null) $('rv-t').value = tc(now); }
   $('rv-now').addEventListener('click', fillNow);
@@ -315,6 +348,25 @@
     }, function () {
       b.textContent = 'Couldn’t send. Try again'; b.disabled = false;
     });
+  });
+  // one-click sign-off: emails Trong through the same Apps Script as the notes
+  var okKey = 'cfx-review:ok:' + (okId ? id : 'none');
+  function showOk(when) { var d = $('rv-ok-done'); d.textContent = 'Approved ✓ ' + when + '. Thank you!'; d.hidden = false; }
+  try { var prevOk = localStorage.getItem(okKey); if (prevOk) showOk(prevOk); } catch (e) {}
+  $('rv-ok').addEventListener('click', function () {
+    var b = $('rv-ok'), who = $('rv-who').value.trim();
+    if (!who) { $('rv-who').focus(); $('rv-who').placeholder = 'Add your name first'; return; }
+    b.disabled = true; b.textContent = 'Sending…';
+    var when = new Date().toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    var body = '✅ APPROVED by ' + who + ' (' + when + ')\n\n' + project + (ver ? ' ' + ver : '') + ' is signed off.' +
+      (notes.length ? '\n\nNotes left on this version:\n' + notes.map(function (n) { return n.t + '  ' + n.n; }).join('\n') : '') + '\n';
+    fetch(MAIL_URL, {
+      method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ project: 'APPROVED: ' + project, ver: ver, who: who, notes: body,
+        link: location.origin + location.pathname + location.hash, hp: $('rv-hp').value })
+    }).then(function () {
+      b.textContent = '✓ Approved'; try { localStorage.setItem(okKey, when); } catch (e) {} showOk(when);
+    }, function () { b.textContent = 'Couldn’t send. Try again'; b.disabled = false; });
   });
   $('rv-copy').addEventListener('click', function () {
     var b = $('rv-copy');

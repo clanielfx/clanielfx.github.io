@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client review — clanielfx</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://drive.google.com https://*.googleusercontent.com; media-src https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://drive.google.com https://*.googleusercontent.com; media-src https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#121315">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;family=Saira:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=51">
+<link rel="stylesheet" href="/style.css?v=52">
 </head>
 <body class="rv">
 <header class="site-header">
@@ -29,15 +29,17 @@
       <span class="mono accent" id="rv-ver">v—</span>
       <h1 id="rv-title">Review</h1>
       <p class="mono mute" id="rv-sub">Private preview · anyone with this link can watch this video</p>
+      <p class="mono rv-meta" id="rv-meta" hidden></p>
     </div>
     <div class="rv-actions">
-      <a class="btn" id="rv-dl" href="#" rel="noopener noreferrer" target="_blank">Download ↓</a>
+      <a class="btn" id="rv-dl" href="#" rel="noopener noreferrer" target="_blank">Download 4K ↓<span class="rv-size" id="rv-size"></span></a>
+      <a class="btn rv-dl2" id="rv-dl-hd" href="#" rel="noopener noreferrer" target="_blank" hidden>Download 1080p ↓<span class="rv-size" id="rv-size-hd"></span></a>
     </div>
   </div>
   <div class="rv-grid">
     <div class="rv-player">
       <div class="rv-frame" id="rv-frame"><p class="mono mute rv-empty">No video in this link.</p></div>
-      <p class="mono rv-hint rv-4k"><span class="accent">4K:</span> Google Drive only allows a 1080p preview. To watch in full 4K, use <b>Download ↓</b> above.</p>
+      <p class="mono rv-hint rv-4k"><span class="accent">4K:</span> Google Drive only allows a 1080p preview. To watch in full 4K, use <b>Download 4K ↓</b> above.</p>
       <p class="mono mute rv-hint">Tip: pause where you want to comment, then add a note with the time.</p>
       <section class="rv-vers" id="rv-vers" aria-label="Versions" hidden>
         <h2 class="mono">// VERSIONS</h2>
@@ -74,9 +76,16 @@
         <p class="mono accent rv-small" id="rv-sent" hidden>Sent. Trong has your notes; you can keep adding and send again.</p>
         <p class="mono mute rv-small">Notes stay on this device until you send them.</p>
       </div>
+      <div class="rv-approve">
+        <h2 class="mono">// SIGN-OFF</h2>
+        <p class="mono mute rv-small">Happy with this version as it is? Approve it and Trong gets a confirmation by email.</p>
+        <button class="btn rv-ok" id="rv-ok" type="button">✓ Approve this version</button>
+        <p class="mono accent rv-small" id="rv-ok-done" hidden></p>
+      </div>
+      <p class="mono mute rv-small rv-contact">Questions? <a class="accent" href="mailto:claniel@claniel.com">claniel@claniel.com</a></p>
     </aside>
   </div>
 </main>
-<script src="/review/review.js?v=51"></script>
+<script src="/review/review.js?v=52"></script>
 </body>
 </html>
