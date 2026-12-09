@@ -22,7 +22,6 @@
   var sent = day('d'), due = day('due');
   if (sent || due) {
     var meta = $('rv-meta'), bits = [];
-    if (ver) bits.push(ver);
     if (sent) bits.push('Delivered ' + sent);
     meta.textContent = bits.join(' · ');
     if (due) {
@@ -278,7 +277,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var b = j && +j.size; if (!b) return;
-        el.textContent = ' · ' + (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB');
+        el.textContent = '· ' + (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB');
       }, function () {});
   }
   if (okId) size(id, $('rv-size'));

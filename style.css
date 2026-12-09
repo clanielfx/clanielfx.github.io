@@ -458,7 +458,7 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-meta b { color: var(--accent); font-weight: 500; }
 .rv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rv-actions .btn[hidden] { display: none; }
-.rv-size { color: var(--mute); margin-left: 2px; }
+.rv-size { color: var(--mute); margin-left: 8px; }
 .btn:hover .rv-size { color: inherit; }
 .rv-approve { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
 .rv-approve h2 { margin: 0; font-size: 13px; letter-spacing: .08em; color: var(--soft); }
