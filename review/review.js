@@ -13,7 +13,6 @@
   $('rv-ver').textContent = ver ? ver.toUpperCase() : 'IN REVIEW';
 
   // optional extra from the link: hd = a 1080p Drive file for a second download button
-  var hdId = q.get('hd') || '', okHd = /^[\w-]{20,80}$/.test(hdId);
 
   var ICON = {
     play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
@@ -253,7 +252,6 @@
 
   if (okId) dl.href = 'https://drive.google.com/uc?export=download&id=' + id;
   else dl.hidden = true;
-  if (okHd) { $('rv-dl-hd').href = 'https://drive.google.com/uc?export=download&id=' + hdId; $('rv-dl-hd').hidden = false; }
   // file sizes on the download buttons, so a 25 GB master never surprises anyone
   function size(fid, el) {
     fetch('https://www.googleapis.com/drive/v3/files/' + fid + '?fields=size&key=' + DRIVE_KEY)
@@ -264,7 +262,6 @@
       }, function () {});
   }
   if (okId) size(id, $('rv-size'));
-  if (okHd) size(hdId, $('rv-size-hd'));
   function seek(s) { if (drv) drv.go(s); }
   function fillNow() { if (now !== null) $('rv-t').value = tc(now); }
   $('rv-now').addEventListener('click', fillNow);
