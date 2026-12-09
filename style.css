@@ -434,7 +434,7 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-vlist button[aria-pressed="true"], .rv-modes button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .rv-vlist .rv-cur { cursor: default; color: var(--text); border-style: dashed; }
 .rv-cmp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-.rv-cmp[hidden] { display: none; }
+.rv-cmp[hidden], .rv-vers[hidden] { display: none; }
 .rv-modes { display: flex; flex-wrap: wrap; gap: 6px; }
 .rv-frame .rv-b, .rv-frame .rv-lab, .rv-frame .rv-wipe { display: none; }
 .rv-frame.cmp .rv-b { display: block; }
