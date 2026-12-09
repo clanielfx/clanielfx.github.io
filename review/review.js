@@ -12,8 +12,6 @@
   $('rv-title').textContent = project;
   $('rv-ver').textContent = ver ? ver.toUpperCase() : 'IN REVIEW';
 
-  // optional extra from the link: hd = a 1080p Drive file for a second download button
-
   var ICON = {
     play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
     pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
