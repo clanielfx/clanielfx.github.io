@@ -454,8 +454,7 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-4k b { color: var(--text); font-weight: 500; }
 
 /* Review: meta line, second download, sizes, sign-off, contact */
-.rv-meta { margin: 4px 0 0; font-size: 12px; color: var(--soft); }
-.rv-meta b { color: var(--accent); font-weight: 500; }
+.rv-head p.rv-avail { margin-top: 4px; }
 .rv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rv-actions .btn[hidden] { display: none; }
 .rv-size { color: var(--mute); margin-left: 8px; }

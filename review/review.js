@@ -12,24 +12,7 @@
   $('rv-title').textContent = project;
   $('rv-ver').textContent = ver ? ver.toUpperCase() : 'IN REVIEW';
 
-  // optional extras from the link: d = delivery date, due = notes deadline (YYYY-MM-DD), hd = 1080p Drive file
-  function day(k) {
-    var v = q.get(k) || '', m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-    if (!m) return '';
-    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
-    return isNaN(dt) ? '' : dt.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  }
-  var sent = day('d'), due = day('due');
-  if (sent || due) {
-    var meta = $('rv-meta'), bits = [];
-    if (sent) bits.push('Delivered ' + sent);
-    meta.textContent = bits.join(' · ');
-    if (due) {
-      var b = document.createElement('b'); b.textContent = (bits.length ? ' · ' : '') + 'Notes by ' + due;
-      meta.appendChild(b);
-    }
-    meta.hidden = false;
-  }
+  // optional extra from the link: hd = a 1080p Drive file for a second download button
   var hdId = q.get('hd') || '', okHd = /^[\w-]{20,80}$/.test(hdId);
 
   var ICON = {
