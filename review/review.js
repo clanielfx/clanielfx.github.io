@@ -269,6 +269,8 @@
       }, function () {});
   }
   if (okId) size(id, $('rv-size'));
+  // phones: Google's embedded player is cramped there, so offer Drive's own full-screen player
+  if (okId) { $('rv-open').href = 'https://drive.google.com/file/d/' + id + '/view'; $('rv-open').hidden = false; }
   function seek(s) { if (drv) drv.go(s); }
   function fillNow() { if (now !== null) $('rv-t').value = tc(now); }
   $('rv-now').addEventListener('click', fillNow);

@@ -464,3 +464,7 @@ button.rv-tc:hover { text-decoration: underline; }
 .rv-ok { justify-content: center; }
 .rv-ok:disabled { opacity: .6; pointer-events: none; }
 .rv-contact { border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* phones: button to open Drive's own player (hidden on bigger screens) */
+.rv-open { display: none; }
+@media (max-width: 760px) { .rv-open:not([hidden]) { display: flex; justify-content: center; margin-top: 10px; } }
