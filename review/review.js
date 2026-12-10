@@ -1,9 +1,13 @@
 // clanielfx client review. Everything about the video comes from the part of the link after '#',
 // which is never sent to a server. All text from the link is written with textContent (never HTML).
 (function () {
-  var q = new URLSearchParams(location.hash.slice(1));
+  // short form: /review/#DRIVE_FILE_ID (title comes from the Drive file name)
+  // long form:  /review/#v=DRIVE_FILE_ID&p=Title&ver=v2&prev=v1~ID
+  var h = location.hash.slice(1), short = /^[\w-]{20,80}$/.test(h);
+  var q = new URLSearchParams(short ? 'v=' + h : h);
   var id = q.get('v') || '';
   var okId = /^[\w-]{20,80}$/.test(id);
+  var named = !!q.get('p');
   var project = (q.get('p') || 'Review').slice(0, 120);
   var ver = (q.get('ver') || '').slice(0, 20);
   var $ = function (s) { return document.getElementById(s); };
@@ -252,9 +256,14 @@
   else dl.hidden = true;
   // file sizes on the download buttons, so a 25 GB master never surprises anyone
   function size(fid, el) {
-    fetch('https://www.googleapis.com/drive/v3/files/' + fid + '?fields=size&key=' + DRIVE_KEY)
+    fetch('https://www.googleapis.com/drive/v3/files/' + fid + '?fields=name,size&key=' + DRIVE_KEY)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
+        if (j && j.name && !named) {   // no title in the link: use the file name without its extension
+          project = String(j.name).replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 120);
+          $('rv-title').textContent = project;
+          document.title = project + (ver ? ' ' + ver : '') + ' — Client review';
+        }
         var b = j && +j.size; if (!b) return;
         el.textContent = '· ' + (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB');
       }, function () {});
